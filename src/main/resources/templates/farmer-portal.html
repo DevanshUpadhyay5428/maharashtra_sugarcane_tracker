@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Shipments')}"></head>
+<body data-page="farmer" class="bg-base-200 text-base-content">
+    <div class="app-shell">
+        <aside th:replace="~{fragments/common :: sidebar('farmer')}"></aside>
+        <main class="app-main">
+            <header th:replace="~{fragments/common :: topbar('Shipments')}"></header>
+            <div class="page-content">
+                <div class="page-intro">
+                    <div>
+                        <div class="eyebrow">Plot &amp; Harvest Management</div>
+                        <p>Register sugarcane plots, compute Haversine transit distance, and select transporter bids.</p>
+                    </div>
+                    <span class="mono">MAHARASHTRA / CORRIDOR 01</span>
+                </div>
+                <!-- Interactive Farmer Portal Mount Root -->
+                <div id="app-root"></div>
+                <div id="app-toast-container" class="toast toast-top toast-end z-50 pointer-events-none" aria-live="polite"></div>
+            </div>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/common :: scripts}"></div>
+    <script th:src="@{/js/historical_data.js(v='unavailable-state-1')}"></script>
+    <script th:src="@{/js/store.js(v='payout-confirm-1')}"></script>
+    <script th:src="@{/js/map_engine.js(v='unavailable-state-1')}"></script>
+    <script th:src="@{/js/farmer_portal.js(v='payout-confirm-1')}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const root = document.getElementById('app-root');
+            if (root && window.FarmerPortal) {
+                window.FarmerPortal.render(root);
+                window.AppStore.subscribe(function () { window.FarmerPortal.render(root); });
+            }
+        });
+    </script>
+</body>
+</html>

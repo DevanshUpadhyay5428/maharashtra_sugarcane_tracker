@@ -1,0 +1,29 @@
+### Public overview data
+GET http://localhost:8080/api/analytics/historical
+Accept: application/json
+
+### Public NOAA cache
+GET http://localhost:8080/api/enso
+Accept: application/json
+
+### Sign in (manual; capture session + CSRF from /login first)
+GET http://localhost:8080/login
+
+### Authenticated requests require the JSESSIONID cookie and CSRF token
+GET http://localhost:8080/api/me
+Accept: application/json
+
+### Role-scoped trip list
+GET http://localhost:8080/api/trips
+Accept: application/json
+
+### Season and freshness policy
+GET http://localhost:8080/api/season-parameters/current
+Accept: application/json
+### (authenticated)
+GET http://localhost:8080/api/pricing-policy/current
+Accept: application/json
+
+### Mill master
+GET http://localhost:8080/api/mills
+Accept: application/json

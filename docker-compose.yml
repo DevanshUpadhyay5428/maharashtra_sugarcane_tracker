@@ -1,0 +1,19 @@
+services:
+  tracker:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-google}
+      OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY:-}
+      OPENROUTESERVICE_API_KEY: ${OPENROUTESERVICE_API_KEY:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      APP_DEMO_DATA: ${APP_DEMO_DATA:-false}
+      DEMO_FARMER_PASSWORD: ${DEMO_FARMER_PASSWORD:-}
+      DEMO_LOGISTICS_PASSWORD: ${DEMO_LOGISTICS_PASSWORD:-}
+      DEMO_MILL_PASSWORD: ${DEMO_MILL_PASSWORD:-}
+    volumes:
+      - tracker-data:/data
+volumes:
+  tracker-data:

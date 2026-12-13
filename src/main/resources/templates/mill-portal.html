@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Sugar mill portal')}"></head>
+<body data-page="mill" class="bg-base-200 text-base-content">
+    <div class="app-shell">
+        <aside th:replace="~{fragments/common :: sidebar('mill')}"></aside>
+        <main class="app-main">
+            <header th:replace="~{fragments/common :: topbar('Sugar mill workspace')}"></header>
+            <div class="page-content">
+                <div class="page-intro">
+                    <div>
+                        <div class="eyebrow">Gate Reception &amp; Production</div>
+                        <p>Weighbridge gross vs. tare telemetry, lab quality testing, VSI CCS FRP settlement, and crushing ledger.</p>
+                    </div>
+                    <span class="mono">MAHARASHTRA / CORRIDOR 01</span>
+                </div>
+                <section id="mill-link-panel" class="card bg-base-100 text-base-content border border-base-300 mb-6" hidden>
+                    <div class="card-body">
+                        <h2 class="card-title">Select your mill</h2>
+                        <p>Choose the mill this account operates. Trip visibility and weighbridge access follow this link.</p>
+                        <form id="mill-link-form" class="flex flex-wrap gap-3">
+                            <select id="mill-id-select" class="select select-bordered" required aria-label="Your mill"><option value="">Choose a mill</option></select>
+                            <button class="btn btn-primary" type="submit">Save mill</button>
+                        </form>
+                        <div id="mill-link-error" role="alert" class="text-error" hidden></div>
+                    </div>
+                </section>
+                <button id="demo-reset-button" class="btn btn-outline btn-sm mb-4" type="button" hidden>Restore demo data</button>
+
+                <!-- 3 Unified Analytics & Operations Tabs -->
+                <div class="tabs tabs-boxed analytics-tabs mb-6" role="tablist" aria-label="Mill operations and analytics">
+                    <button class="tab analytics-tab" id="tab-weighbridge" type="button" role="tab" aria-selected="true" aria-controls="panel-weighbridge">1. Gate Weighbridge &amp; Lab FRP Settlement</button>
+                    <button class="tab analytics-tab" id="tab-ledger" type="button" role="tab" aria-selected="false" aria-controls="panel-ledger" tabindex="-1">2. Mill Operations Ledger (SQLite)</button>
+                    <button class="tab analytics-tab" id="tab-state" type="button" role="tab" aria-selected="false" aria-controls="panel-state" tabindex="-1">3. Maharashtra State Analytics</button>
+                </div>
+
+                <!-- PANEL 1: GATE WEIGHBRIDGE & LAB FRP SETTLEMENT -->
+                <section class="analytics-panel space-y-6" id="panel-weighbridge" role="tabpanel" aria-labelledby="tab-weighbridge">
+                    <div class="bg-base-100 text-base-content rounded-2xl border border-base-300 shadow-xs overflow-hidden">
+                        <div class="px-5 py-4 bg-gradient-to-r from-primary/20 via-base-200 to-primary/20 flex flex-wrap items-center justify-between gap-3 text-base-content">
+                            <div>
+                                <span class="text-[11px] font-mono-num uppercase tracking-wider text-secondary font-bold">Gate Reception &amp; Batch Pricing Engine</span>
+                                <h2 class="text-base sm:text-lg font-bold mt-0.5">Weighbridge Telemetry, Quality Lab Logging &amp; Automated FRP Calculator</h2>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs font-mono-num">
+                                <span class="px-2.5 py-1 rounded bg-base-300 text-primary border border-base-300" id="statutory-frp-badge">Loading statutory FRP…</span>
+                            </div>
+                        </div>
+                        <div class="p-5 space-y-5">
+                            <!-- Quick Load Incoming Trip Bar -->
+                            <div class="flex flex-wrap items-center gap-2 pb-3 border-b border-base-300" id="wb-incoming-trips">
+                                <span class="text-xs font-bold text-base-content/80 uppercase">Quick-Load Incoming Gate Trip:</span>
+                                <label for="wb-trip-selector" class="text-xs font-bold">Choose an arriving trip</label>
+                                <select id="wb-trip-selector" class="select select-bordered select-sm"><option value="">Select a trip</option></select>
+                            </div>
+
+                            <form onsubmit="window.MillPortal.handleWeighbridgeSubmit(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                                <!-- Left 7 Cols: Weighbridge + Lab Quality Inputs -->
+                                <div class="lg:col-span-7 space-y-4">
+                                    <div class="p-4 rounded-xl bg-base-200 border border-base-300 space-y-3">
+                                        <div class="text-xs font-bold uppercase tracking-wider text-base-content/80">A. Weighbridge Gross vs. Tare Entry</div>
+                                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                            <div>
+                                                <label class="block text-xs font-semibold text-base-content/80 mb-1">Trip / Gate Pass ID</label>
+                                                <input type="text" id="wb-trip-id" readonly class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-base-300 font-mono-num bg-base-100" />
+                                            </div>
+                                            <div>
+                                                <label for="wb-arrived-at" class="block text-xs font-semibold text-base-content/80 mb-1">Mill arrival time (editable)</label>
+                                                <input type="datetime-local" id="wb-arrived-at" oninput="window.MillPortal.recalculateLivePricing()" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-base-300 bg-base-100" />
+                                            </div>
+                                            <div>
+                                                <label for="wb-farmer-id" class="block text-xs font-semibold text-base-content/80 mb-1">Farmer ID</label>
+                                                <input type="text" id="wb-farmer-id" placeholder="F-101" maxlength="64" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-base-300 font-mono-num bg-base-100" />
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-semibold text-base-content/80 mb-1">Farmer Name *</label>
+                                                <input type="text" id="wb-farmer-name" value="" placeholder="Enter farmer name" oninput="window.MillPortal.recalculateLivePricing()" required class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-base-300 bg-base-100" />
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-semibold text-base-content/80 mb-1">Cane Variety</label>
+                                                <input type="text" id="wb-cane-variety" value="" placeholder="e.g. Co 86032" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-base-300 bg-base-100" />
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                                            <div>
+                                                <label class="block text-xs font-semibold text-base-content/80 mb-1">Gross Wt (MT) *</label>
+                                                <input type="number" step="0.01" id="wb-gross-mt" value="" placeholder="e.g. 57.5" oninput="window.MillPortal.recalculateLivePricing()" required class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-base-300 font-mono-num bg-base-100" />
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-semibold text-base-content/80 mb-1">Tare Wt (MT) *</label>
+                                                <input type="number" step="0.01" id="wb-tare-mt" value="" placeholder="e.g. 9.5" oninput="window.MillPortal.recalculateLivePricing()" required class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-base-300 font-mono-num bg-base-100" />
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-semibold text-base-content/80 mb-1">Net Cane (MT)</label>
+                                                <input type="text" id="wb-net-mt" value="" placeholder="0.00" readonly class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-base-300 bg-base-200 font-mono-num font-bold text-base-content" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-4 rounded-xl bg-base-200 border border-base-300 space-y-3">
+                                        <div class="flex items-center justify-between">
+                                            <div class="text-xs font-bold uppercase tracking-wider text-base-content/80">B. Quality Testing Lab Log (VSI Formula Inputs)</div>
+                                            <span class="text-[11px] text-base-content/80 font-mono-num">Vasantdada Sugar Institute Standards</span>
+                                        </div>
+                                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                            <div>
+                                                <label class="block text-xs font-semibold text-base-content/80 mb-1">Pol % (Sucrose)</label>
+                                                <input type="number" step="0.01" id="wb-pol-pct" value="" placeholder="e.g. 12.4" oninput="window.MillPortal.recalculateLivePricing()" required class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-base-300 font-mono-num bg-base-100" />
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-semibold text-base-content/80 mb-1">Brix % (Solids)</label>
+                                                <input type="number" step="0.01" id="wb-brix-pct" value="" placeholder="e.g. 18.2" oninput="window.MillPortal.recalculateLivePricing()" required class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-base-300 font-mono-num bg-base-100" />
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-semibold text-base-content/80 mb-1">Dextran (ppm)</label>
+                                                <input type="number" id="wb-dextran-ppm" value="" placeholder="e.g. 85" oninput="window.MillPortal.recalculateLivePricing()" required class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-base-300 font-mono-num bg-base-100" />
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-semibold text-base-content/80 mb-1">Trash &amp; Mud %</label>
+                                                <input type="number" step="0.1" id="wb-trash-pct" value="" placeholder="e.g. 2.5" oninput="window.MillPortal.recalculateLivePricing()" required class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-base-300 font-mono-num bg-base-100" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-base-300 hover:bg-base-300 shadow-sm transition flex items-center justify-center gap-2 text-base-content">
+                                        <span>Accept Consignment, Record Quality &amp; Issue Net FRP Payout</span>
+                                        <span>→</span>
+                                    </button>
+                                </div>
+
+                                <!-- Right 5 Cols: Live Real-Time Breakdown Strip -->
+                                <div class="lg:col-span-5 bg-gradient-to-b from-primary/20 to-primary/20 rounded-xl p-5 border border-base-300 space-y-4 text-base-content" id="wb-calc-results">
+                                    <div class="flex items-center justify-between pb-3 border-b border-base-300">
+                                        <span class="text-xs font-mono-num uppercase tracking-wider text-secondary font-bold">VSI CCS &amp; FRP Settlement</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-primary text-primary-content border border-primary/40">REAL-TIME</span>
+                                    </div>
+                                    <div class="space-y-2 text-xs">
+                                        <div class="flex justify-between py-1 border-b border-base-300">
+                                            <span class="text-base-content/80">Calculated Commercial Cane Sugar (CCS %):</span>
+                                            <span class="font-mono-num font-bold text-primary" id="res-ccs">11.36%</span>
+                                        </div>
+                                        <div class="flex justify-between py-1 border-b border-base-300">
+                                            <span class="text-base-content/80">Statutory Recovery Benchmark:</span>
+                                            <span class="font-mono-num text-base-content/80" id="res-recovery-benchmark">—</span>
+                                        </div>
+                                        <div class="flex justify-between py-1 border-b border-base-300">
+                                            <span class="text-base-content/80">Recovery Variance:</span>
+                                            <span class="font-mono-num font-bold text-primary" id="res-rec-diff">+1.11%</span>
+                                        </div>
+                                        <div class="flex justify-between py-1 border-b border-base-300">
+                                            <span class="text-base-content/80">Statutory base FRP:</span>
+                                            <span class="font-mono-num text-base-content/80" id="res-base-frp">—</span>
+                                        </div>
+                                        <div class="flex justify-between py-1 border-b border-base-300">
+                                            <span class="text-base-content/80">Recovery adjustment:</span>
+                                            <span class="font-mono-num font-bold text-primary" id="res-premium">+₹368.10 / MT</span>
+                                        </div>
+                                        <div class="flex justify-between py-1 border-b border-base-300">
+                                            <span class="text-base-content/80" id="res-quality-label">Mill quality adjustment, not statutory:</span>
+                                            <span class="font-mono-num text-error" id="res-quality-adjustment">—</span>
+                                        </div>
+                                        <div class="flex justify-between py-1.5 pt-2 border-t border-base-300">
+                                            <span class="font-bold text-sm text-base-content">Settled Net FRP Rate:</span>
+                                            <span class="font-mono-num font-bold text-warning text-sm" id="res-final-rate">—</span>
+                                        </div>
+                                    </div>
+                                    <div class="p-3 rounded-lg bg-neutral text-neutral-content border border-base-300 text-center space-y-2">
+                                        <div class="text-[11px] text-neutral-content/85 uppercase tracking-wider font-semibold">Total Consignment Farmer Payout</div>
+                                        <div class="text-2xl font-bold font-mono-num mt-1 text-neutral-content" id="res-total-payout">₹1,80,869</div>
+                                        <div class="text-[10px] text-neutral-content/80 mt-0.5">Confirming saves weight, Farmer ID, date &amp; amount to SQLite + Excel and notifies the Farmer Portal</div>
+                                        <div class="pt-2 flex flex-wrap gap-2 justify-center">
+                                            <button type="submit" id="wb-confirm-payout-btn" class="btn btn-primary btn-sm">Confirm Payout &amp; Save</button>
+                                            <a href="/api/mill/weighbridge/export.xlsx" class="btn btn-outline btn-sm text-neutral-content border-neutral-content/40">Download Excel (.xlsx)</a>
+                                        </div>
+                                        <p id="wb-confirm-status" class="text-xs text-neutral-content/90 mt-1" role="status" aria-live="polite" hidden></p>
+                                    </div>
+                                </div>
+                            </form>
+                            <div class="pt-4 border-t border-base-300">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                    <h3 class="text-xs font-bold uppercase tracking-wider text-base-content/80">Confirmed Farmer Payouts (Saved to Database &amp; Excel)</h3>
+                                    <a href="/api/mill/weighbridge/export.xlsx" class="btn btn-outline btn-xs">Export Excel (.xlsx)</a>
+                                </div>
+                                <div class="table-wrap">
+                                    <table class="table table-zebra w-full text-xs">
+                                        <thead>
+                                            <tr>
+                                                <th>Batch ID</th>
+                                                <th>Farmer ID</th>
+                                                <th>Farmer Name</th>
+                                                <th>Net Wt (MT)</th>
+                                                <th>Date</th>
+                                                <th>Rate (₹/MT)</th>
+                                                <th>Total Payout (₹)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="wb-confirmed-batches-body">
+                                            <tr><td colspan="7" class="text-center py-4 text-base-content/75">No confirmed payouts yet.</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PANEL 2: SINGLE-MILL OPERATIONS LEDGER (SQLITE) -->
+                <section class="analytics-panel space-y-6" id="panel-ledger" role="tabpanel" aria-labelledby="tab-ledger" hidden>
+                    <div class="bg-base-100 text-base-content rounded-2xl border border-base-300 shadow-xs overflow-hidden">
+                        <div class="px-5 py-4 bg-neutral text-neutral-content flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <span class="text-[11px] font-mono-num uppercase tracking-wider text-neutral-content font-bold">Local SQLite DB Persistence</span>
+                                <h3 class="text-base sm:text-lg font-bold">Mill Crushing &amp; Reception Operations Ledger</h3>
+                            </div>
+                        </div>
+                        <div class="p-5 space-y-5">
+                            <div class="rounded-xl border border-primary/30 bg-primary/5 p-4">
+                                <div class="font-semibold">Track your mill's yearly production</div>
+                                <p class="mt-1 text-sm text-base-content/80">Records are saved to this mill account. Add a season below to build your production ledger; no sample figures are mixed into your actual records.</p>
+                            </div>
+                            <form id="mill-ledger-form" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-3 items-end">
+                                <label class="form-control">
+                                    <span class="label-text">Year</span>
+                                    <input class="input input-bordered w-full" type="number" name="year" id="mill-ledger-year" min="2000" max="2040" required>
+                                </label>
+                                <label class="form-control">
+                                    <span class="label-text">Cane crushed (MT)</span>
+                                    <input class="input input-bordered w-full" type="number" name="caneCrushedMt" min="0" step="1" required>
+                                </label>
+                                <label class="form-control">
+                                    <span class="label-text">Sugar produced (MT)</span>
+                                    <input class="input input-bordered w-full" type="number" name="sugarMt" min="0" step="1" required>
+                                </label>
+                                <label class="form-control">
+                                    <span class="label-text">Ethanol produced (KL)</span>
+                                    <input class="input input-bordered w-full" type="number" name="ethanolKl" min="0" step="1" required>
+                                </label>
+                                <label class="form-control">
+                                    <span class="label-text">Bagasse produced (MT)</span>
+                                    <input class="input input-bordered w-full" type="number" name="bagasseMt" min="0" step="1" required>
+                                </label>
+                                <label class="form-control">
+                                    <span class="label-text">Molasses produced (MT)</span>
+                                    <input class="input input-bordered w-full" type="number" name="molassesMt" min="0" step="1" required>
+                                </label>
+                                <div class="sm:col-span-2 xl:col-span-6 flex flex-wrap items-center gap-3">
+                                    <button class="btn btn-primary" type="submit">Save production year</button>
+                                    <p id="ledger-status" class="text-sm text-base-content/80" role="status" aria-live="polite">Loading your mill records…</p>
+                                </div>
+                            </form>
+                            <div class="table-wrap">
+                                <table class="table table-zebra w-full">
+                                    <thead>
+                                        <tr>
+                                            <th>Year</th>
+                                            <th>Cane crushed (MT)</th>
+                                            <th>Sugar (MT)</th>
+                                            <th>Ethanol (KL)</th>
+                                            <th>Bagasse (MT)</th>
+                                            <th>Molasses (MT)</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="mill-ledger-rows">
+                                        <tr>
+                                            <td colspan="7" class="text-center py-6 text-base-content/80">Loading your mill records…</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PANEL 3: MAHARASHTRA STATE ANALYTICS (5 PRODUCTION CHARTS) -->
+                <section class="analytics-panel space-y-6" id="panel-state" role="tabpanel" aria-labelledby="tab-state" hidden>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mill-chart-grid">
+                        <section class="card bg-base-100 text-base-content border border-base-300 card-body chart-section">
+                            <div class="section-heading"><div><div class="eyebrow">Climate · °C</div><h2>ENSO Pacific anomalies</h2><p>NOAA CPC RONI by rolling three-month season</p><p id="mill-enso-status" class="form-help" role="status" aria-live="polite">Loading NOAA CPC RONI…</p><span id="mill-enso-stale" class="badge badge-warning" hidden>Stale</span></div></div>
+                            <div class="chart-canvas-wrap"><canvas id="canvas-enso-trend" role="img" aria-label="ENSO ONI peak values from 2015 to 2026 in degrees Celsius"></canvas></div>
+                        </section>
+                        <section class="card bg-base-100 text-base-content border border-base-300 card-body chart-section">
+                            <div class="section-heading"><div><div class="eyebrow">Rainfall · mm</div><h2>Annual Maharashtra rainfall</h2><p>2026 is partial year-to-date</p></div></div>
+                            <div class="chart-canvas-wrap"><canvas id="canvas-rainfall-trend" role="img" aria-label="Annual Maharashtra rainfall from 2012 to 2026 in millimetres"></canvas></div>
+                        </section>
+                        <section class="card bg-base-100 text-base-content border border-base-300 card-body chart-section">
+                            <div class="section-heading"><div><div class="eyebrow">Sugar · Lakh MT</div><h2>Sugar production</h2><p>Production by season</p></div></div>
+                            <div class="chart-canvas-wrap"><canvas id="canvas-sugar-trend" role="img" aria-label="Maharashtra sugar production by season in lakh metric tonnes"></canvas></div>
+                        </section>
+                        <section class="card bg-base-100 text-base-content border border-base-300 card-body chart-section">
+                            <div class="section-heading"><div><div class="eyebrow">Ethanol · Crore litres</div><h2>Ethanol production</h2><p>Production by season</p></div></div>
+                            <div class="chart-canvas-wrap"><canvas id="canvas-ethanol-trend" role="img" aria-label="Maharashtra ethanol production by season in crore litres"></canvas></div>
+                        </section>
+                        <section class="card bg-base-100 text-base-content border border-base-300 card-body chart-section">
+                            <div class="section-heading"><div><div class="eyebrow">Cane · Million MT</div><h2>Harvest vs mill crushing</h2><p>State totals by season</p></div></div>
+                            <div class="chart-canvas-wrap"><canvas id="canvas-harvest-crush-trend" role="img" aria-label="Maharashtra sugarcane harvested and crushed by season in million metric tonnes"></canvas></div>
+                        </section>
+                    </div>
+                </section>
+
+                <div id="app-toast-container" class="toast toast-top toast-end z-50 pointer-events-none" aria-live="polite"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <div th:replace="~{fragments/common :: scripts}"></div>
+    <script th:src="@{/js/historical_data.js}"></script>
+    <script th:src="@{/js/store.js(v='payout-confirm-1')}"></script>
+    <script th:src="@{/js/mill_portal.js(v='payout-confirm-2')}"></script>
+    <script th:src="@{/js/mill-charts.js(v='mill-ledger-1')}"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('mill-ledger-year').value = new Date().getFullYear();
+            var season = window.AppStore.getSeasonParameters();
+            document.getElementById('statutory-frp-badge').textContent = 'Statutory base FRP: ₹' + Number(season.frpPerMt).toLocaleString('en-IN') + '/MT at ' + season.baseRecoveryPct + '% recovery (season ' + season.seasonLabel + ', ' + season.source + ')';
+            document.getElementById('res-recovery-benchmark').textContent = season.baseRecoveryPct + '% (' + season.seasonLabel + ')';
+            if (window.MillPortal) {
+                window.MillPortal.recalculateLivePricing();
+            }
+            const csrf = document.querySelector('meta[name="_csrf"]')?.content;
+            const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+            const panel = document.getElementById('mill-link-panel');
+            const select = document.getElementById('mill-id-select');
+            const error = document.getElementById('mill-link-error');
+            const reset = document.getElementById('demo-reset-button');
+            async function loadMillSetup() {
+                try {
+                    await window.AppStore.refresh();
+                    const me = window.AppStore.getState().currentUser;
+                    if (!me) return;
+                    if (!me.millId) {
+                        panel.hidden = false;
+                        const mills = await fetch('/api/mills').then(r => { if (!r.ok) throw new Error('Could not load mills'); return r.json(); });
+                        mills.forEach(m => { const option = document.createElement('option'); option.value = m.id; option.textContent = m.name + ' · ' + m.district; select.append(option); });
+                    }
+                    reset.hidden = !(me.demoMode && me.email === 'demo-mill@invalid.local');
+                    const tripSelect = document.getElementById('wb-trip-selector');
+                    window.AppStore.getState().trips.filter(t => ['awarded','in_transit'].includes(t.status)).forEach(t => { const option = document.createElement('option'); option.value = t.tripId; option.textContent = t.tripId + ' · ' + t.farmerName + ' · ' + t.quantityMt + ' MT'; tripSelect.append(option); });
+                    if (window.MillPortal && window.MillPortal.renderConfirmedBatches) window.MillPortal.renderConfirmedBatches();
+                } catch (e) { error.hidden = false; error.textContent = e.message; }
+            }
+            loadMillSetup();
+            if (window.AppStore && window.MillPortal && window.MillPortal.renderConfirmedBatches) {
+                window.AppStore.subscribe(function () { window.MillPortal.renderConfirmedBatches(); });
+            }
+            document.getElementById('mill-link-form').addEventListener('submit', async event => {
+                event.preventDefault(); error.hidden = true;
+                try { const r = await fetch('/api/me/mill', {method:'POST', headers:{'Content-Type':'application/json',[csrfHeader]:csrf}, body:JSON.stringify({millId:select.value})}); if(!r.ok) throw new Error((await r.json()).message || 'Could not save mill'); location.reload(); }
+                catch(e) { error.hidden=false; error.textContent=e.message; }
+            });
+            document.getElementById('wb-trip-selector').addEventListener('change', event => { if(event.target.value) window.MillPortal.loadTripIntoWeighbridge(event.target.value); });
+            reset.addEventListener('click', async () => { try { const r=await fetch('/api/demo/reset',{method:'POST',headers:{[csrfHeader]:csrf}}); if(!r.ok) throw new Error('Demo reset failed'); await window.AppStore.refresh(); location.reload(); } catch(e) { error.hidden=false; error.textContent=e.message; } });
+        });
+    </script>
+</body>
+</html>

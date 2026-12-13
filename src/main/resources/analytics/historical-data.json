@@ -1,0 +1,1053 @@
+{
+  "ENSO_INDEX": "ONI (bundled fallback)",
+  "ENSO_BASELINE_RULES": {
+    "elNinoThreshold": 0.5,
+    "laNinaThreshold": -0.5,
+    "categories": [
+      {
+        "label": "Neutral",
+        "range": "-0.4°C to +0.4°C"
+      },
+      {
+        "label": "Weak",
+        "range": "±0.5°C to ±0.9°C"
+      },
+      {
+        "label": "Moderate",
+        "range": "±1.0°C to ±1.4°C"
+      },
+      {
+        "label": "Strong",
+        "range": "±1.5°C to ±1.9°C"
+      },
+      {
+        "label": "Very Strong",
+        "range": "≥ ±2.0°C"
+      }
+    ]
+  },
+  "ENSO_DATA": [
+    {
+      "year": 2015,
+      "oniPeak": 2.6,
+      "statusBadge": "Super El Niño",
+      "phaseType": "el-nino-super",
+      "intensityCategory": "Very Strong",
+      "regionalCorrelation": "Severe southwest monsoon failure (-24.0% state rainfall deficit); acute reservoir depletion in Marathwada & Solapur triggered massive 2016-17 cane acreage collapse."
+    },
+    {
+      "year": 2016,
+      "oniPeak": 2.5,
+      "statusBadge": "El Niño",
+      "phaseType": "el-nino",
+      "intensityCategory": "Very Strong",
+      "regionalCorrelation": "Lingering Q1-Q2 thermal stress & soil moisture deficit from decaying 2015-16 event; subsequent monsoon recovery (+10.4% rain) revived late Suru planting."
+    },
+    {
+      "year": 2017,
+      "oniPeak": 0.4,
+      "statusBadge": "Neutral",
+      "phaseType": "neutral",
+      "intensityCategory": "Neutral",
+      "regionalCorrelation": "Stable ENSO-neutral phase (-2.0% rainfall deviation); balanced moisture distribution supported vigorous ratoon & Adsali sucrose accumulation."
+    },
+    {
+      "year": 2018,
+      "oniPeak": 1.1,
+      "statusBadge": "El Niño",
+      "phaseType": "el-nino",
+      "intensityCategory": "Moderate",
+      "regionalCorrelation": "Early monsoon withdrawal (-13.2% annual rainfall) & October heat anomaly in Ahmadnagar, Beed, and Solapur reduced fresh planting for the 2019-20 cycle."
+    },
+    {
+      "year": 2019,
+      "oniPeak": 1,
+      "statusBadge": "El Niño",
+      "phaseType": "el-nino",
+      "intensityCategory": "Moderate",
+      "regionalCorrelation": "Biphasic anomaly: delayed June onset followed by extreme August cloudbursts & flooding in Krishna-Panchganga basin (+35.0% state excess rain) alongside eastern drought."
+    },
+    {
+      "year": 2020,
+      "oniPeak": 0.7,
+      "statusBadge": "El Niño",
+      "phaseType": "el-nino",
+      "intensityCategory": "Weak",
+      "regionalCorrelation": "Weak Pacific warming overridden by favorable Indian Ocean Dipole; +11.4% above-normal rainfall replenished Ujjani, Koyna & Jayakwadi dams."
+    },
+    {
+      "year": 2021,
+      "oniPeak": -0.3,
+      "statusBadge": "Neutral",
+      "phaseType": "neutral",
+      "intensityCategory": "Neutral",
+      "regionalCorrelation": "Cool-neutral Pacific conditions (+16.3% excess-leaning monsoon); optimal diurnal temperature range boosted cane stalk elongation across Western Maharashtra."
+    },
+    {
+      "year": 2022,
+      "oniPeak": -0.9,
+      "statusBadge": "La Niña",
+      "phaseType": "la-nina",
+      "intensityCategory": "Weak",
+      "regionalCorrelation": "Active La Niña walker circulation sustained a 4th consecutive wet monsoon (+17.8% deviation), fueling all-time high state cane availability."
+    },
+    {
+      "year": 2023,
+      "oniPeak": 2,
+      "statusBadge": "Super El Niño",
+      "phaseType": "el-nino-super",
+      "intensityCategory": "Very Strong",
+      "regionalCorrelation": "Prolonged August break-monsoon dry spell (-16.9% annual deficit) and elevated heatwave frequency reduced stalk weight & 2024-25 harvestable tonnage."
+    },
+    {
+      "year": 2024,
+      "oniPeak": 1.8,
+      "statusBadge": "El Niño",
+      "phaseType": "el-nino",
+      "intensityCategory": "Strong",
+      "regionalCorrelation": "Intense pre-monsoon heatwaves (42°C+ in interior districts) transitioned to strong late-monsoon recharge (+13.9% rainfall), aiding 2025-26 cane recovery."
+    },
+    {
+      "year": 2025,
+      "oniPeak": 0,
+      "statusBadge": "Neutral",
+      "phaseType": "neutral",
+      "intensityCategory": "Neutral",
+      "regionalCorrelation": "Equilibrium Pacific phase (+6.2% normal rainfall); steady reservoir levels and minimal unseasonal hail/rain disruptions during peak crushing."
+    },
+    {
+      "year": 2026,
+      "oniPeak": 1.4,
+      "statusBadge": "El Niño Active",
+      "phaseType": "el-nino-active",
+      "intensityCategory": "Moderate",
+      "regionalCorrelation": "Active Moderate El Niño (+1.4°C ONI) driving YTD monsoonal deficit (-26.7% at 845.0 mm); requires tight cut-to-crush scheduling to prevent moisture & dextran loss."
+    }
+  ],
+  "RAINFALL_BASELINE_MM": 1152.7,
+  "RAINFALL_DATA": [
+    {
+      "year": "2012",
+      "rainfallMm": 992.4,
+      "pctDeviation": -13.91,
+      "category": "Normal",
+      "patternNote": "Sub-normal interior monsoon; early stress in Solapur & Marathwada",
+      "highlight": null
+    },
+    {
+      "year": "2013",
+      "rainfallMm": 1409.8,
+      "pctDeviation": 22.3,
+      "category": "Excess",
+      "patternNote": "Strong Excess (+22.3%); recharged major irrigation command areas",
+      "highlight": null
+    },
+    {
+      "year": "2014",
+      "rainfallMm": 1001.6,
+      "pctDeviation": -13.11,
+      "category": "Normal",
+      "patternNote": "Late onset & dry spells across central cane belt",
+      "highlight": null
+    },
+    {
+      "year": "2015",
+      "rainfallMm": 875.7,
+      "pctDeviation": -24.03,
+      "category": "Deficient",
+      "patternNote": "Driest Full Year (-24.0%): Super El Niño drought across Maharashtra",
+      "highlight": "driest"
+    },
+    {
+      "year": "2016",
+      "rainfallMm": 1272.8,
+      "pctDeviation": 10.42,
+      "category": "Normal",
+      "patternNote": "Post-drought recovery rains; normal spatial distribution",
+      "highlight": null
+    },
+    {
+      "year": "2017",
+      "rainfallMm": 1129.6,
+      "pctDeviation": -2,
+      "category": "Normal",
+      "patternNote": "Near-baseline monsoon (-2.0%); stable dam storage",
+      "highlight": null
+    },
+    {
+      "year": "2018",
+      "rainfallMm": 1000.8,
+      "pctDeviation": -13.18,
+      "category": "Normal",
+      "patternNote": "Early September withdrawal; moisture deficit in rainfed zones",
+      "highlight": null
+    },
+    {
+      "year": "2019",
+      "rainfallMm": 1555.8,
+      "pctDeviation": 34.97,
+      "category": "Excess",
+      "patternNote": "Wettest Year (+35.0%): Extreme Krishna-Panchganga floods; start of 4-yr wet cycle",
+      "highlight": "wettest"
+    },
+    {
+      "year": "2020",
+      "rainfallMm": 1284.5,
+      "pctDeviation": 11.43,
+      "category": "Normal",
+      "patternNote": "Multi-Year Wet Spell (Yr 2): Full reservoir levels statewide",
+      "highlight": null
+    },
+    {
+      "year": "2021",
+      "rainfallMm": 1341,
+      "pctDeviation": 16.34,
+      "category": "Normal",
+      "patternNote": "Multi-Year Wet Spell (Yr 3): High soil moisture boosted Adsali acreage",
+      "highlight": null
+    },
+    {
+      "year": "2022",
+      "rainfallMm": 1358.2,
+      "pctDeviation": 17.83,
+      "category": "Normal",
+      "patternNote": "Multi-Year Wet Spell (Yr 4): Sustained surplus under La Niña influence",
+      "highlight": null
+    },
+    {
+      "year": "2023",
+      "rainfallMm": 958.4,
+      "pctDeviation": -16.86,
+      "category": "Normal",
+      "patternNote": "El Niño dip (-16.9%); borderline deficient in Marathwada & Sangli east",
+      "highlight": null
+    },
+    {
+      "year": "2024",
+      "rainfallMm": 1312.6,
+      "pctDeviation": 13.87,
+      "category": "Normal",
+      "patternNote": "Strong rebound (+13.9%); late September replenishment",
+      "highlight": null
+    },
+    {
+      "year": "2025",
+      "rainfallMm": 1224,
+      "pctDeviation": 6.19,
+      "category": "Normal",
+      "patternNote": "Balanced Normal monsoon (+6.2%); optimal harvesting conditions",
+      "highlight": null
+    },
+    {
+      "year": "2026 YTD",
+      "rainfallMm": 845,
+      "pctDeviation": -26.69,
+      "category": "Deficient",
+      "patternNote": "Active YTD Deficit (-26.7%): El Niño suppression; irrigation priority alert",
+      "highlight": "ytd-dry"
+    }
+  ],
+  "SUGAR_BASELINE_LMT": 90,
+  "SUGAR_DATA": [
+    {
+      "season": "12-13",
+      "prodLmt": 79.95,
+      "pctDeviation": -11.17,
+      "cycleTag": "Moderate Deficit",
+      "notes": "Below-baseline output following 2012 dry monsoon bias (-13.9% rain) in central zones.",
+      "highlight": null
+    },
+    {
+      "season": "13-14",
+      "prodLmt": 77.16,
+      "pctDeviation": -14.27,
+      "cycleTag": "Transitional Dip",
+      "notes": "Lagged planting recovery; localized hailstorms moderated mid-season crushing.",
+      "highlight": null
+    },
+    {
+      "season": "14-15",
+      "prodLmt": 105.14,
+      "pctDeviation": 16.82,
+      "cycleTag": "Cyclical Peak",
+      "notes": "Strong expansion (+16.8%) propelled by 2013 excess monsoon (+22.3%) and higher recovery.",
+      "highlight": null
+    },
+    {
+      "season": "15-16",
+      "prodLmt": 84.11,
+      "pctDeviation": -6.54,
+      "cycleTag": "Early Contraction",
+      "notes": "Onset of 2015 Super El Niño water stress shortened crushing days in Marathwada.",
+      "highlight": null
+    },
+    {
+      "season": "16-17",
+      "prodLmt": 42,
+      "pctDeviation": -53.33,
+      "cycleTag": "Severe Drought Trough",
+      "notes": "Severe Drought: Acute cane scarcity post-2015 rainfall collapse; 53.3% below state baseline.",
+      "highlight": "deficit"
+    },
+    {
+      "season": "17-18",
+      "prodLmt": 107.21,
+      "pctDeviation": 19.12,
+      "cycleTag": "Cyclical Peak",
+      "notes": "V-shaped rebound (+155% YoY) driven by 2016-17 normal rains and fresh Co 86032 planting.",
+      "highlight": null
+    },
+    {
+      "season": "18-19",
+      "prodLmt": 107.19,
+      "pctDeviation": 19.1,
+      "cycleTag": "Sustained Peak",
+      "notes": "High sucrose recovery (11.26%) across Kolhapur-Karad belt maintained 107+ LMT plateau.",
+      "highlight": null
+    },
+    {
+      "season": "19-20",
+      "prodLmt": 61.68,
+      "pctDeviation": -31.47,
+      "cycleTag": "Flood/Drought Deficit",
+      "notes": "Flood/Drought: Dual shock of 2018 dry planting lag and Aug 2019 Krishna basin inundation.",
+      "highlight": "deficit"
+    },
+    {
+      "season": "20-21",
+      "prodLmt": 106.4,
+      "pctDeviation": 18.22,
+      "cycleTag": "Recovery Surge",
+      "notes": "Full irrigation reservoirs from 2019-20 rains restored crushing above 106 LMT.",
+      "highlight": null
+    },
+    {
+      "season": "21-22",
+      "prodLmt": 137.28,
+      "pctDeviation": 52.53,
+      "cycleTag": "All-Time Record Peak",
+      "notes": "Record: 4-year wet cycle produced historic 137.28 LMT (+52.5% vs baseline) & extended season.",
+      "highlight": "record"
+    },
+    {
+      "season": "22-23",
+      "prodLmt": 105.3,
+      "pctDeviation": 17,
+      "cycleTag": "Diversion-Adjusted High",
+      "notes": "Strong gross cane crush (~1,053 LMT) with ~18 LMT sugar equivalent diverted to ethanol.",
+      "highlight": null
+    },
+    {
+      "season": "23-24",
+      "prodLmt": 110.2,
+      "pctDeviation": 22.44,
+      "cycleTag": "Resilient Output",
+      "notes": "Dec 2023 central curbs on syrup/B-heavy diversion channeled higher sucrose back into crystal sugar.",
+      "highlight": null
+    },
+    {
+      "season": "24-25",
+      "prodLmt": 81,
+      "pctDeviation": -10,
+      "cycleTag": "El Niño Lag Dip",
+      "notes": "Cyclical contraction (-10.0% vs baseline) reflecting 2023 Super El Niño rainfall deficit.",
+      "highlight": null
+    },
+    {
+      "season": "25-26",
+      "prodLmt": 99.2,
+      "pctDeviation": 10.22,
+      "cycleTag": "Rebound Cycle",
+      "notes": "Healthy recovery (+10.2% vs baseline) backed by 2024-25 normal monsoons & balanced diversion.",
+      "highlight": null
+    }
+  ],
+  "ETHANOL_BASELINE_CR_L": 120,
+  "ETHANOL_DATA": [
+    {
+      "season": "12-13",
+      "prodCrL": 4.8,
+      "pctDeviation": -96,
+      "policyTag": "C-Heavy Only",
+      "notes": "Pre-reform era; ethanol restricted to residual C-heavy molasses (~1.5% OMC blending).",
+      "highlight": null
+    },
+    {
+      "season": "13-14",
+      "prodCrL": 7.2,
+      "pctDeviation": -94,
+      "policyTag": "Tender Pricing",
+      "notes": "Gradual OMC off-take improvement; limited standalone distillery capacity in cooperatives.",
+      "highlight": null
+    },
+    {
+      "season": "14-15",
+      "prodCrL": 12.5,
+      "pctDeviation": -89.58,
+      "policyTag": "Fixed Depot Price",
+      "notes": "Introduction of fixed delivered price mechanism encouraged seasonal molasses distillation.",
+      "highlight": null
+    },
+    {
+      "season": "15-16",
+      "prodCrL": 18,
+      "pctDeviation": -85,
+      "policyTag": "Excise Duty Waiver",
+      "notes": "Temporary central excise waiver lifted supply before drought curtailed molasses stocks.",
+      "highlight": null
+    },
+    {
+      "season": "16-17",
+      "prodCrL": 9.5,
+      "pctDeviation": -92.08,
+      "policyTag": "Drought Feedstock Crunch",
+      "notes": "Severe 16-17 cane drought (42 LMT sugar) starved attached distilleries of molasses.",
+      "highlight": null
+    },
+    {
+      "season": "17-18",
+      "prodCrL": 28,
+      "pctDeviation": -76.67,
+      "policyTag": "Biofuel Policy 2018",
+      "notes": "National Policy on Biofuels (May 2018) unlocked B-heavy molasses & direct cane juice pathways.",
+      "highlight": null
+    },
+    {
+      "season": "18-19",
+      "prodCrL": 48.5,
+      "pctDeviation": -59.58,
+      "policyTag": "EBP Subvention Launch",
+      "notes": "EBP Subvention Launch: DFPD interest subvention scheme catalyzed massive distillery expansion.",
+      "highlight": "policy"
+    },
+    {
+      "season": "19-20",
+      "prodCrL": 56,
+      "pctDeviation": -53.33,
+      "policyTag": "Differential Feedstock Pricing",
+      "notes": "Remunerative B-heavy & syrup procurement prices buffered revenue despite lower cane crush.",
+      "highlight": null
+    },
+    {
+      "season": "20-21",
+      "prodCrL": 100.4,
+      "pctDeviation": -16.33,
+      "policyTag": "Juice Diversion Scale-Up",
+      "notes": "Direct sugarcane juice/syrup distillation scaled rapidly; state crossed 100 Cr L milestone.",
+      "highlight": null
+    },
+    {
+      "season": "21-22",
+      "prodCrL": 134,
+      "pctDeviation": 11.67,
+      "policyTag": "E10 Milestone Achieved",
+      "notes": "Surpassed 120 Cr L state baseline (+11.7%); helped India achieve 10% EBP target 5 months early.",
+      "highlight": null
+    },
+    {
+      "season": "22-23",
+      "prodCrL": 142.5,
+      "pctDeviation": 18.75,
+      "policyTag": "Aggressive Syrup Diversion",
+      "notes": "Peak B-heavy & cane juice diversion absorbed surplus sucrose and stabilized mill liquidity.",
+      "highlight": null
+    },
+    {
+      "season": "23-24",
+      "prodCrL": 81.4,
+      "pctDeviation": -32.17,
+      "policyTag": "Syrup Curbs Imposed",
+      "notes": "Syrup curbs: Dec 2023 DFPD cap on juice/syrup & B-heavy diversion cut output by 42.9% YoY.",
+      "highlight": "deficit"
+    },
+    {
+      "season": "24-25",
+      "prodCrL": 115,
+      "pctDeviation": -4.17,
+      "policyTag": "Calibrated Quota Lifting",
+      "notes": "Removal of feedstock caps for 2024-25 restored B-heavy & syrup allocation near baseline (-4.2%).",
+      "highlight": null
+    },
+    {
+      "season": "25-26",
+      "prodCrL": 145,
+      "pctDeviation": 20.83,
+      "policyTag": "E20 National Mandate Peak",
+      "notes": "All-time record 145.0 Cr L (+20.8% vs baseline) driven by unrestricted juice diversion & E20 blending.",
+      "highlight": "record"
+    }
+  ],
+  "HARVEST_CRUSH_BASELINE_MMT": 85,
+  "HARVEST_CRUSH_DATA": [
+    {
+      "season": "2012–13",
+      "harvestedMmt": 69.65,
+      "crushedMmt": 70.16,
+      "harvestDevPct": -18.06,
+      "crushDevPct": -17.46,
+      "utilizationPct": 100.7,
+      "status": "Deficit (< 85 MMT)",
+      "isSurplus": false,
+      "eventLabel": "Deficit Cycle",
+      "notes": "Sub-baseline farm harvest (69.65 MMT) & mill crush (70.16 MMT) following 2012 dry monsoon.",
+      "highlight": null
+    },
+    {
+      "season": "2013–14",
+      "harvestedMmt": 76.9,
+      "crushedMmt": 77.6,
+      "harvestDevPct": -9.53,
+      "crushDevPct": -8.71,
+      "utilizationPct": 100.9,
+      "status": "Deficit (< 85 MMT)",
+      "isSurplus": false,
+      "eventLabel": "Gradual Recovery",
+      "notes": "Improved cane availability across Western Maharashtra; 9.0% below long-term 85 MMT baseline.",
+      "highlight": null
+    },
+    {
+      "season": "2014–15",
+      "harvestedMmt": 84.7,
+      "crushedMmt": 93.04,
+      "harvestDevPct": -0.35,
+      "crushDevPct": 9.46,
+      "utilizationPct": 109.8,
+      "status": "Deficit (< 85 MMT)",
+      "isSurplus": false,
+      "eventLabel": "Mill Crush Surge",
+      "notes": "Strong cross-border & regional mill draw pushed crushing to 93.04 MMT (+9.5% vs baseline).",
+      "highlight": null
+    },
+    {
+      "season": "2015–16",
+      "harvestedMmt": 73.68,
+      "crushedMmt": 74.51,
+      "harvestDevPct": -13.32,
+      "crushDevPct": -12.34,
+      "utilizationPct": 101.1,
+      "status": "Deficit (< 85 MMT)",
+      "isSurplus": false,
+      "eventLabel": "El Niño Contraction",
+      "notes": "Moisture stress during 2015 Super El Niño curtailed both farm gate tonnage and crushing.",
+      "highlight": null
+    },
+    {
+      "season": "2016–17",
+      "harvestedMmt": 52.26,
+      "crushedMmt": 37.31,
+      "harvestDevPct": -38.52,
+      "crushDevPct": -56.11,
+      "utilizationPct": 71.4,
+      "status": "Deficit (< 85 MMT)",
+      "isSurplus": false,
+      "eventLabel": "Severe Drought",
+      "notes": "Lowest Drought Trough: Farm harvest fell to 52.26 MMT & mill crushing plunged to 37.31 MMT due to acute fodder/seed diversion and drought.",
+      "highlight": "trough"
+    },
+    {
+      "season": "2017–18",
+      "harvestedMmt": 82.98,
+      "crushedMmt": 95.39,
+      "harvestDevPct": -2.38,
+      "crushDevPct": 12.22,
+      "utilizationPct": 115,
+      "status": "Deficit (< 85 MMT)",
+      "isSurplus": false,
+      "eventLabel": "V-Shaped Mill Rebound",
+      "notes": "Aggressive mill procurement & high Adsali yields lifted crushing to 95.39 MMT.",
+      "highlight": null
+    },
+    {
+      "season": "2018–19",
+      "harvestedMmt": 89.77,
+      "crushedMmt": 95.21,
+      "harvestDevPct": 5.61,
+      "crushDevPct": 12.01,
+      "utilizationPct": 106.1,
+      "status": "Surplus (> 85 MMT)",
+      "isSurplus": true,
+      "eventLabel": "Surplus Plateau",
+      "notes": "Both farm harvest (89.77 MMT) and mill crushing (95.21 MMT) exceeded the 85.0 MMT state baseline.",
+      "highlight": null
+    },
+    {
+      "season": "2019–20",
+      "harvestedMmt": 69.31,
+      "crushedMmt": 54.53,
+      "harvestDevPct": -18.46,
+      "crushDevPct": -35.85,
+      "utilizationPct": 78.7,
+      "status": "Deficit (< 85 MMT)",
+      "isSurplus": false,
+      "eventLabel": "Flood Impact",
+      "notes": "Flood Impact: August 2019 Krishna-Panchganga inundation & 2018 dry planting lag reduced crushing to 54.53 MMT.",
+      "highlight": "flood"
+    },
+    {
+      "season": "2020–21",
+      "harvestedMmt": 105.14,
+      "crushedMmt": 101.34,
+      "harvestDevPct": 23.69,
+      "crushDevPct": 19.22,
+      "utilizationPct": 96.4,
+      "status": "Surplus (> 85 MMT)",
+      "isSurplus": true,
+      "eventLabel": "Strong Surplus",
+      "notes": "Ample reservoir storage propelled harvest past 105 MMT (+23.7% above baseline).",
+      "highlight": null
+    },
+    {
+      "season": "2021–22",
+      "harvestedMmt": 123.97,
+      "crushedMmt": 132.03,
+      "harvestDevPct": 45.85,
+      "crushDevPct": 55.33,
+      "utilizationPct": 106.5,
+      "status": "Surplus (> 85 MMT)",
+      "isSurplus": true,
+      "eventLabel": "All-Time Record Peak",
+      "notes": "All-Time Record Peak: Bumper harvest of 123.97 MMT and historic 132.03 MMT mill crush (+55.3% vs baseline).",
+      "highlight": "peak"
+    },
+    {
+      "season": "2022–23",
+      "harvestedMmt": 112.09,
+      "crushedMmt": 105.53,
+      "harvestDevPct": 31.87,
+      "crushDevPct": 24.15,
+      "utilizationPct": 94.1,
+      "status": "Surplus (> 85 MMT)",
+      "isSurplus": true,
+      "eventLabel": "Sustained High Volume",
+      "notes": "4th consecutive wet monsoon maintained harvest at 112.09 MMT and mill crushing at 105.53 MMT.",
+      "highlight": null
+    },
+    {
+      "season": "2023–24",
+      "harvestedMmt": 109.97,
+      "crushedMmt": 107.62,
+      "harvestDevPct": 29.38,
+      "crushDevPct": 26.61,
+      "utilizationPct": 97.9,
+      "status": "Surplus (> 85 MMT)",
+      "isSurplus": true,
+      "eventLabel": "Resilient Surplus",
+      "notes": "High cane retention supported 109.97 MMT harvest and 107.62 MMT mill crush.",
+      "highlight": null
+    },
+    {
+      "season": "2024–25",
+      "harvestedMmt": 85.23,
+      "crushedMmt": 85.44,
+      "harvestDevPct": 0.27,
+      "crushDevPct": 0.52,
+      "utilizationPct": 100.2,
+      "status": "Surplus (> 85 MMT)",
+      "isSurplus": true,
+      "eventLabel": "Baseline Equilibrium",
+      "notes": "Lagged 2023 El Niño impact brought harvest (85.23 MMT) and crush (85.44 MMT) right to the 85.0 MMT baseline.",
+      "highlight": null
+    },
+    {
+      "season": "2025–26",
+      "harvestedMmt": 104.5,
+      "crushedMmt": 99.5,
+      "harvestDevPct": 22.94,
+      "crushDevPct": 17.06,
+      "utilizationPct": 95.2,
+      "status": "Surplus (> 85 MMT)",
+      "isSurplus": true,
+      "eventLabel": "Strong Expansion",
+      "notes": "2024–25 normal monsoon recovery lifted farm harvest to 104.50 MMT and mill crushing to 99.50 MMT.",
+      "highlight": null
+    }
+  ],
+  "SUGAR_MILLS": [
+    {
+      "millId": "MILL-KOP-01",
+      "name": "Shree Datta SSK Ltd., Shirol (Kolhapur)",
+      "shortName": "Shree Datta SSK, Shirol",
+      "district": "Kolhapur",
+      "zone": "Kolhapur Zone",
+      "lat": 16.7325,
+      "lng": 74.6042,
+      "capacityTcd": 9000,
+      "distilleryKlpd": 120,
+      "avgRecoveryPct": 12.35,
+      "corridor": "NH-166 / SH-192 Panchganga Corridor"
+    },
+    {
+      "millId": "MILL-SAN-02",
+      "name": "Rajarambapu Patil SSK Ltd., Sakharale (Sangli)",
+      "shortName": "Rajarambapu Patil SSK, Sakharale",
+      "district": "Sangli",
+      "zone": "Kolhapur Zone",
+      "lat": 17.0642,
+      "lng": 74.2981,
+      "capacityTcd": 7500,
+      "distilleryKlpd": 105,
+      "avgRecoveryPct": 12.1,
+      "corridor": "NH-48 Pune-Bengaluru Highway"
+    },
+    {
+      "millId": "MILL-PUN-03",
+      "name": "The Malegaon SSK Ltd., Baramati (Pune)",
+      "shortName": "Malegaon SSK, Baramati",
+      "district": "Pune",
+      "zone": "Pune Zone",
+      "lat": 18.1518,
+      "lng": 74.5029,
+      "capacityTcd": 8500,
+      "distilleryKlpd": 150,
+      "avgRecoveryPct": 11.65,
+      "corridor": "SH-61 Nira Left Bank Canal Route"
+    },
+    {
+      "millId": "MILL-SAT-04",
+      "name": "Sahyadri SSK Ltd., Yeshwantnagar, Karad (Satara)",
+      "shortName": "Sahyadri SSK, Karad",
+      "district": "Satara",
+      "zone": "Kolhapur Zone",
+      "lat": 17.3284,
+      "lng": 74.1856,
+      "capacityTcd": 8000,
+      "distilleryKlpd": 90,
+      "avgRecoveryPct": 11.95,
+      "corridor": "NH-48 / SH-141 Koyna-Krishna Belt"
+    },
+    {
+      "millId": "MILL-SOL-05",
+      "name": "Vithalrao Shinde SSK Ltd., Pimpalner, Madha (Solapur)",
+      "shortName": "Vithalrao Shinde SSK, Madha",
+      "district": "Solapur",
+      "zone": "Pune Zone",
+      "lat": 18.0321,
+      "lng": 75.3114,
+      "capacityTcd": 11000,
+      "distilleryKlpd": 150,
+      "avgRecoveryPct": 11.15,
+      "corridor": "NH-65 Pune-Solapur Ujjani Corridor"
+    },
+    {
+      "millId": "MILL-AHM-06",
+      "name": "Padmashri Dr. Vitthalrao Vikhe Patil SSK, Pravaranagar (Ahilyanagar)",
+      "shortName": "Pravara SSK, Pravaranagar",
+      "district": "Ahilyanagar",
+      "zone": "Ahmednagar Zone",
+      "lat": 19.5761,
+      "lng": 74.4712,
+      "capacityTcd": 6500,
+      "distilleryKlpd": 80,
+      "avgRecoveryPct": 11.3,
+      "corridor": "SH-44 Nashik-Ahilyanagar Godavari Belt"
+    }
+  ],
+  "PLOT_LOCATIONS": [
+    {
+      "id": "PLOT-KOP-KARVEER",
+      "label": "Karveer Taluka, Kolhapur (Gat No. 142/B, Panchganga Bank)",
+      "district": "Kolhapur",
+      "lat": 16.6912,
+      "lng": 74.2448,
+      "soilType": "Deep Alluvial & Medium Black Soil",
+      "weather": {
+        "currentTempC": 29.4,
+        "condition": "Partly Cloudy & Humid",
+        "humidityPct": 68,
+        "windKmh": 14,
+        "rainProbPct": 25,
+        "soilStatus": "Firm — Ideal for 25T Multi-Axle Truck",
+        "advisory": "Dry harvest window through Friday; afternoon isolated shower risk on Day 3.",
+        "forecast": [
+          {
+            "day": "Thu (Oct 15)",
+            "icon": "sun-cloud",
+            "highC": 30,
+            "lowC": 21,
+            "rainMm": 0,
+            "fieldState": "Optimal Dry"
+          },
+          {
+            "day": "Fri (Oct 16)",
+            "icon": "sun",
+            "highC": 31,
+            "lowC": 20,
+            "rainMm": 0,
+            "fieldState": "Optimal Dry"
+          },
+          {
+            "day": "Sat (Oct 17)",
+            "icon": "rain-light",
+            "highC": 28,
+            "lowC": 21,
+            "rainMm": 8.5,
+            "fieldState": "Damp Headlands"
+          },
+          {
+            "day": "Sun (Oct 18)",
+            "icon": "sun-cloud",
+            "highC": 29,
+            "lowC": 20,
+            "rainMm": 1.2,
+            "fieldState": "Firming Fast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PLOT-SAN-WALWA",
+      "label": "Walwa Taluka, Islampur, Sangli (Gat No. 88/A, Krishna Canal)",
+      "district": "Sangli",
+      "lat": 17.0489,
+      "lng": 74.2614,
+      "soilType": "Rich Black Vertisol (Regur)",
+      "weather": {
+        "currentTempC": 31.2,
+        "condition": "Clear Sky & Warm",
+        "humidityPct": 54,
+        "windKmh": 16,
+        "rainProbPct": 10,
+        "soilStatus": "Dry & Compacted — High Traction",
+        "advisory": "Zero rain interruption expected over next 96 hours; prioritize early morning harvest.",
+        "forecast": [
+          {
+            "day": "Thu (Oct 15)",
+            "icon": "sun",
+            "highC": 32,
+            "lowC": 21,
+            "rainMm": 0,
+            "fieldState": "Optimal Dry"
+          },
+          {
+            "day": "Fri (Oct 16)",
+            "icon": "sun",
+            "highC": 32,
+            "lowC": 20,
+            "rainMm": 0,
+            "fieldState": "Optimal Dry"
+          },
+          {
+            "day": "Sat (Oct 17)",
+            "icon": "sun-cloud",
+            "highC": 30,
+            "lowC": 21,
+            "rainMm": 0.5,
+            "fieldState": "Optimal Dry"
+          },
+          {
+            "day": "Sun (Oct 18)",
+            "icon": "sun",
+            "highC": 31,
+            "lowC": 19,
+            "rainMm": 0,
+            "fieldState": "Optimal Dry"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PLOT-PUN-BARAMATI",
+      "label": "Baramati Taluka, Malegaon Bk, Pune (Gat No. 319, Nira Canal)",
+      "district": "Pune",
+      "lat": 18.1654,
+      "lng": 74.5762,
+      "soilType": "Medium Black Calcareous Soil",
+      "weather": {
+        "currentTempC": 32.6,
+        "condition": "Sunny & Dry",
+        "humidityPct": 44,
+        "windKmh": 18,
+        "rainProbPct": 5,
+        "soilStatus": "Dry — Fast In-Field Loading",
+        "advisory": "High afternoon evapotranspiration (+1.4°C El Niño anomaly); ship within 10 hrs of cutting.",
+        "forecast": [
+          {
+            "day": "Thu (Oct 15)",
+            "icon": "sun",
+            "highC": 33,
+            "lowC": 20,
+            "rainMm": 0,
+            "fieldState": "Optimal Dry"
+          },
+          {
+            "day": "Fri (Oct 16)",
+            "icon": "sun",
+            "highC": 34,
+            "lowC": 21,
+            "rainMm": 0,
+            "fieldState": "Optimal Dry"
+          },
+          {
+            "day": "Sat (Oct 17)",
+            "icon": "sun",
+            "highC": 33,
+            "lowC": 20,
+            "rainMm": 0,
+            "fieldState": "Optimal Dry"
+          },
+          {
+            "day": "Sun (Oct 18)",
+            "icon": "sun-cloud",
+            "highC": 32,
+            "lowC": 21,
+            "rainMm": 0,
+            "fieldState": "Optimal Dry"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PLOT-SAT-KARAD",
+      "label": "Karad Taluka, Umbraj, Satara (Gat No. 204, Koyna River Belt)",
+      "district": "Satara",
+      "lat": 17.3941,
+      "lng": 74.1018,
+      "soilType": "Heavy Clay Loam Vertisol",
+      "weather": {
+        "currentTempC": 27.8,
+        "condition": "Overcast with Post-Monsoon Shower",
+        "humidityPct": 79,
+        "windKmh": 12,
+        "rainProbPct": 65,
+        "soilStatus": "Soft Field Edges — Tractor Double-Trolley Advised",
+        "advisory": "18 mm rainfall forecast on Day 2; stage heavy trucks on tarmac road & shuttle via tractor.",
+        "forecast": [
+          {
+            "day": "Thu (Oct 15)",
+            "icon": "rain-light",
+            "highC": 28,
+            "lowC": 21,
+            "rainMm": 6.4,
+            "fieldState": "Soft / Damp"
+          },
+          {
+            "day": "Fri (Oct 16)",
+            "icon": "rain-heavy",
+            "highC": 26,
+            "lowC": 20,
+            "rainMm": 18.2,
+            "fieldState": "Muddy Vertisol"
+          },
+          {
+            "day": "Sat (Oct 17)",
+            "icon": "sun-cloud",
+            "highC": 28,
+            "lowC": 20,
+            "rainMm": 2,
+            "fieldState": "Draining"
+          },
+          {
+            "day": "Sun (Oct 18)",
+            "icon": "sun",
+            "highC": 30,
+            "lowC": 19,
+            "rainMm": 0,
+            "fieldState": "Firming"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PLOT-SOL-PANDHARPUR",
+      "label": "Pandharpur Taluka, Karkamb, Solapur (Gat No. 512, Bhima Basin)",
+      "district": "Solapur",
+      "lat": 17.8615,
+      "lng": 75.2912,
+      "soilType": "Medium Black Cotton Soil",
+      "weather": {
+        "currentTempC": 34.1,
+        "condition": "Hot & Arid Breeze",
+        "humidityPct": 38,
+        "windKmh": 21,
+        "rainProbPct": 5,
+        "soilStatus": "Hard Dry Ground — Unrestricted Access",
+        "advisory": "Elevated heat (34°C); cover harvested cane bundles with green tops to prevent Brix concentration & dextran rise.",
+        "forecast": [
+          {
+            "day": "Thu (Oct 15)",
+            "icon": "sun",
+            "highC": 34,
+            "lowC": 22,
+            "rainMm": 0,
+            "fieldState": "Optimal Dry"
+          },
+          {
+            "day": "Fri (Oct 16)",
+            "icon": "sun",
+            "highC": 35,
+            "lowC": 22,
+            "rainMm": 0,
+            "fieldState": "Optimal Dry"
+          },
+          {
+            "day": "Sat (Oct 17)",
+            "icon": "sun",
+            "highC": 34,
+            "lowC": 21,
+            "rainMm": 0,
+            "fieldState": "Optimal Dry"
+          },
+          {
+            "day": "Sun (Oct 18)",
+            "icon": "sun",
+            "highC": 34,
+            "lowC": 21,
+            "rainMm": 0,
+            "fieldState": "Optimal Dry"
+          }
+        ]
+      }
+    },
+    {
+      "id": "PLOT-AHM-RAHURI",
+      "label": "Rahuri Taluka, Deolali Pravara, Ahilyanagar (Gat No. 76, Mula Command)",
+      "district": "Ahilyanagar",
+      "lat": 19.4318,
+      "lng": 74.6145,
+      "soilType": "Deep Black Godavari Basin Soil",
+      "weather": {
+        "currentTempC": 31.8,
+        "condition": "Mostly Sunny",
+        "humidityPct": 48,
+        "windKmh": 15,
+        "rainProbPct": 15,
+        "soilStatus": "Firm — All Fleet Types Cleared",
+        "advisory": "Favorable dry harvesting window; night temperatures dropping to 19°C boosting sucrose Pol %.",
+        "forecast": [
+          {
+            "day": "Thu (Oct 15)",
+            "icon": "sun",
+            "highC": 32,
+            "lowC": 19,
+            "rainMm": 0,
+            "fieldState": "Optimal Dry"
+          },
+          {
+            "day": "Fri (Oct 16)",
+            "icon": "sun-cloud",
+            "highC": 31,
+            "lowC": 20,
+            "rainMm": 1.5,
+            "fieldState": "Optimal Dry"
+          },
+          {
+            "day": "Sat (Oct 17)",
+            "icon": "sun",
+            "highC": 32,
+            "lowC": 19,
+            "rainMm": 0,
+            "fieldState": "Optimal Dry"
+          },
+          {
+            "day": "Sun (Oct 18)",
+            "icon": "sun",
+            "highC": 33,
+            "lowC": 19,
+            "rainMm": 0,
+            "fieldState": "Optimal Dry"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/common :: head('State Analytics')}"></head>
+<body data-page="analytics" class="bg-base-200 text-base-content">
+    <div class="app-shell" th:classappend="${#authorization.expression('isAuthenticated()')} ? '' : ' public-analytics-shell'">
+        <aside th:replace="~{fragments/common :: sidebar('analytics')}"></aside>
+        <main class="app-main">
+            <header th:replace="~{fragments/common :: topbar('Macro Climate & Production Analytics')}"></header>
+            <div class="page-content">
+                <div class="page-intro">
+                    <div>
+                        <div class="eyebrow">Maharashtra • State reference data</div>
+                        <p>Explore climate anomalies (ENSO), rainfall deviations, sugar &amp; ethanol production trends, and mill capacities.</p>
+                    </div>
+
+                </div>
+
+                <label class="history-search">Filter all tables <input id="history-search" type="search" placeholder="Search year, season, event, note…" autocomplete="off"></label>
+                <p class="data-disclaimer">Climate tables use NOAA CPC and the project historical series. Plot weather is requested live from OpenWeather when configured, otherwise Open-Meteo. Rainfall for 2026 is year-to-date in the source series.</p>
+                <p id="history-status" class="form-help" role="status" aria-live="polite">Loading historical data…</p>
+
+                <div id="history-analytics">
+                    <section class="card bg-base-100 text-base-content border border-base-300 card-body">
+                        <div class="section-heading"><div><div class="eyebrow">Climate · °C</div><h2>Historical ONI peaks (reference snapshot)</h2><p>Reference ONI values by year; this snapshot is distinct from NOAA CPC's live RONI feed.</p><p id="enso-source-note" class="form-help" role="status" aria-live="polite">Loading NOAA CPC RONI…</p><p id="enso-difference-note" class="form-help" hidden></p><p id="enso-synopsis" class="form-help" hidden></p></div><span id="enso-stale-badge" class="badge badge-warning" hidden>Stale</span></div>
+                        <div class="alert alert-info" role="status"><div><strong>NOAA CPC RONI (live)</strong><p id="enso-live-summary">Loading live index…</p></div></div>
+                        <div class="chart-canvas-wrap"><canvas id="canvas-enso-trend" role="img" aria-label="ENSO Oceanic Niño Index peak by year, 2015 to 2026"></canvas><p class="chart-fallback" hidden>Chart.js did not load. The complete data table is available below.</p></div>
+                        <div class="table-wrap"><table class="table table-zebra w-full history-table"><thead><tr><th>Year</th><th>ONI peak</th><th>Status</th><th>Intensity</th><th>Reference</th></tr></thead><tbody id="enso-rows"></tbody></table></div>
+                        <nav class="flex items-center justify-end gap-2" data-pagination="enso-rows" aria-label="RONI table pages" hidden><button class="btn btn-outline btn-sm" type="button" data-page-action="prev">Previous</button><span data-page-status aria-live="polite"></span><button class="btn btn-outline btn-sm" type="button" data-page-action="next">Next</button></nav>
+                    </section>
+                    <section class="card bg-base-100 border border-base-300 card-body" aria-labelledby="insights-title">
+                        <div class="section-heading"><div><div class="eyebrow">Reference series · Pearson r</div><h2 id="insights-title">Insights</h2><p>Descriptive comparisons across the supplied historical data.</p></div></div>
+                        <div class="table-wrap"><table class="table table-zebra w-full insights-table"><thead><tr><th>Comparison</th><th>Correlation (r)</th><th>Observations (n)</th></tr></thead><tbody id="insights-rows"><tr><td colspan="3">Loading insights…</td></tr></tbody></table></div>
+                        <p class="form-help">Descriptive correlations over a short series; they do not establish causation.</p>
+                    </section>
+                    <section class="card bg-base-100 text-base-content border border-base-300 card-body">
+                        <div class="section-heading"><div><div class="eyebrow">Rainfall · mm</div><h2>Annual Maharashtra rainfall</h2><p>State baseline: 1,152.7 mm. Category thresholds follow the supplied data.</p></div></div>
+                        <div class="chart-canvas-wrap"><canvas id="canvas-rainfall-trend" role="img" aria-label="Annual Maharashtra rainfall in millimetres, 2012 to 2026"></canvas><p class="chart-fallback" hidden>Chart.js did not load. The complete data table is available below.</p></div>
+                        <div class="table-wrap"><table class="table table-zebra w-full history-table"><thead><tr><th>Year</th><th>Rainfall</th><th>Deviation</th><th>Category</th><th>Pattern notes</th></tr></thead><tbody id="rainfall-rows"></tbody></table></div>
+                        <nav class="flex items-center justify-end gap-2" data-pagination="rainfall-rows" aria-label="Rainfall table pages" hidden><button class="btn btn-outline btn-sm" type="button" data-page-action="prev">Previous</button><span data-page-status aria-live="polite"></span><button class="btn btn-outline btn-sm" type="button" data-page-action="next">Next</button></nav>
+                    </section>
+                    <section class="card bg-base-100 text-base-content border border-base-300 card-body">
+                        <div class="section-heading"><div><div class="eyebrow">Sugar · Lakh MT</div><h2>Historical sugar production</h2><p>State baseline: 90.0 lakh metric tonnes by season.</p></div></div>
+                        <div class="chart-canvas-wrap"><canvas id="canvas-sugar-trend" role="img" aria-label="Maharashtra sugar production by season in lakh metric tonnes"></canvas><p class="chart-fallback" hidden>Chart.js did not load. The complete data table is available below.</p></div>
+                        <div class="table-wrap"><table class="table table-zebra w-full history-table"><thead><tr><th>Season</th><th>Production</th><th>Deviation</th><th>Cycle</th><th>Notes</th></tr></thead><tbody id="sugar-rows"></tbody></table></div>
+                        <nav class="flex items-center justify-end gap-2" data-pagination="sugar-rows" aria-label="Sugar production table pages" hidden><button class="btn btn-outline btn-sm" type="button" data-page-action="prev">Previous</button><span data-page-status aria-live="polite"></span><button class="btn btn-outline btn-sm" type="button" data-page-action="next">Next</button></nav>
+                    </section>
+                    <section class="card bg-base-100 text-base-content border border-base-300 card-body">
+                        <div class="section-heading"><div><div class="eyebrow">Ethanol · Crore litres</div><h2>Historical ethanol production</h2><p>State baseline: 120.0 crore litres by season.</p></div></div>
+                        <div class="chart-canvas-wrap"><canvas id="canvas-ethanol-trend" role="img" aria-label="Maharashtra ethanol production by season in crore litres"></canvas><p class="chart-fallback" hidden>Chart.js did not load. The complete data table is available below.</p></div>
+                        <div class="table-wrap"><table class="table table-zebra w-full history-table"><thead><tr><th>Season</th><th>Production</th><th>Deviation</th><th>Policy impact</th><th>Notes</th></tr></thead><tbody id="ethanol-rows"></tbody></table></div>
+                        <nav class="flex items-center justify-end gap-2" data-pagination="ethanol-rows" aria-label="Ethanol production table pages" hidden><button class="btn btn-outline btn-sm" type="button" data-page-action="prev">Previous</button><span data-page-status aria-live="polite"></span><button class="btn btn-outline btn-sm" type="button" data-page-action="next">Next</button></nav>
+                    </section>
+                    <section class="card bg-base-100 text-base-content border border-base-300 card-body">
+                        <div class="section-heading"><div><div class="eyebrow">Cane · Million MT</div><h2>Sugarcane harvest vs. mill crushing</h2><p>State baseline: 85.0 million metric tonnes by season.</p></div></div>
+                        <div class="chart-canvas-wrap"><canvas id="canvas-harvest-crush-trend" role="img" aria-label="Maharashtra sugarcane harvest and mill crushing by season in million metric tonnes"></canvas><p class="chart-fallback" hidden>Chart.js did not load. The complete data table is available below.</p></div>
+                        <div class="table-wrap"><table class="table table-zebra w-full history-table"><thead><tr><th>Season</th><th>Harvested (MMT)</th><th>Harvest deviation</th><th>Crushed (MMT)</th><th>Crush deviation</th><th>Utilization</th><th>Status</th><th>Event</th><th>Notes</th></tr></thead><tbody id="harvest-rows"></tbody></table></div>
+                        <nav class="flex items-center justify-end gap-2" data-pagination="harvest-rows" aria-label="Harvest and crushing table pages" hidden><button class="btn btn-outline btn-sm" type="button" data-page-action="prev">Previous</button><span data-page-status aria-live="polite"></span><button class="btn btn-outline btn-sm" type="button" data-page-action="next">Next</button></nav>
+                    </section>
+                    <section class="card bg-base-100 text-base-content border border-base-300 card-body">
+                        <div class="section-heading"><div><div class="eyebrow">Regional reference</div><h2>Maharashtra sugar mills</h2><p>Mill locations, capacities, recovery, and the current statutory FRP when available.</p></div></div>
+                        <div class="table-wrap"><table class="table table-zebra w-full history-table"><thead><tr><th>Mill</th><th>District / zone</th><th>Coordinates</th><th>Capacity (TCD)</th><th>Distillery (KLPD)</th><th data-season-frp-column hidden>Statutory FRP (season)</th><th>Recovery</th><th>Corridor</th></tr></thead><tbody id="mill-rows"></tbody></table></div>
+                        <nav class="flex items-center justify-end gap-2" data-pagination="mill-rows" aria-label="Mill table pages" hidden><button class="btn btn-outline btn-sm" type="button" data-page-action="prev">Previous</button><span data-page-status aria-live="polite"></span><button class="btn btn-outline btn-sm" type="button" data-page-action="next">Next</button></nav>
+                    </section>
+                    <section class="card bg-base-100 text-base-content border border-base-300 card-body">
+                        <div class="section-heading"><div><div class="eyebrow">Regional reference · live weather</div><h2>Plot locations & live weather</h2><p>Plot coordinates and soil type from the prototype set, with current conditions and a four-day forecast from the weather APIs.</p></div></div>
+                        <div class="table-wrap"><table class="table table-zebra w-full history-table"><thead><tr><th>Plot / district</th><th>Coordinates</th><th>Soil</th><th>Weather snapshot</th><th>Field status / advisory</th><th>Sample forecast</th></tr></thead><tbody id="plot-rows"></tbody></table></div>
+                        <nav class="flex items-center justify-end gap-2" data-pagination="plot-rows" aria-label="Plot table pages" hidden><button class="btn btn-outline btn-sm" type="button" data-page-action="prev">Previous</button><span data-page-status aria-live="polite"></span><button class="btn btn-outline btn-sm" type="button" data-page-action="next">Next</button></nav>
+                    </section>
+                </div>
+                <section class="card bg-base-100 text-base-content border border-base-300 card-body" aria-labelledby="data-sources-title">
+                    <h2 id="data-sources-title" class="card-title">Data sources</h2>
+                    <p>NOAA CPC (ENSO), OpenWeather (forecast), OpenRouteService (routing), <a class="link link-primary" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (map tiles), and reference datasets copied from the project prototype, 2012 to 2026.</p>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/common :: scripts}"></div>
+    <script th:src="@{/js/historical_data.js(v='unavailable-state-1')}"></script>
+    <script th:src="@{/js/historical-charts.js(v='phase-d-1')}"></script>
+    <script th:src="@{/js/landing-analytics.js(v='unavailable-state-1')}"></script>
+</body>
+</html>

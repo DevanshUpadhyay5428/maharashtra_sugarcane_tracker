@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/common :: head('Home')}"></head>
+<body class="public-page bg-base-200 text-base-content">
+<header class="public-header">
+    <a class="brand public-brand" href="/"><span class="brand-mark"><img th:src="@{/images/mahacane-icon.svg(v='favicon-2')}" alt="MahaCane Tracker" class="brand-mark-img"></span><span><strong>MahaCane Tracker</strong><small>MAHARASHTRA REGION</small></span></a>
+    <nav class="hidden md:flex gap-5" aria-label="Page sections"><a href="#features">Features</a><a href="#roles">Roles</a><a href="#how-it-works">How it works</a><a href="/analytics">Analytics</a></nav>
+    <div class="header-controls">
+        <button type="button" class="btn btn-ghost btn-sm language-toggle" data-language-toggle aria-label="Switch language">English</button>
+        <div th:replace="~{fragments/common :: themeControl}"></div>
+        <a sec:authorize="isAnonymous()" class="btn btn-ghost btn-sm" href="/login">Sign in</a>
+        <a sec:authorize="isAnonymous()" class="btn btn-primary btn-sm" href="/signup">Get started</a>
+        <a sec:authorize="hasRole('FARMER')" class="btn btn-primary btn-sm" href="/portal/farmer">Open my workspace</a>
+        <a sec:authorize="hasRole('LOGISTICS')" class="btn btn-primary btn-sm" href="/portal/logistics">Open my workspace</a>
+        <a sec:authorize="hasRole('MILL')" class="btn btn-primary btn-sm" href="/portal/mill">Open my workspace</a>
+    </div>
+</header>
+
+<main class="public-main home-main">
+    <section class="card bg-base-100 text-base-content border border-base-300 card-body mb-8 md:p-12">
+        <div class="eyebrow">MahaCane Tracker · Maharashtra</div>
+        <h1 class="text-4xl md:text-6xl font-bold max-w-4xl">Track sugarcane from farm to mill across Maharashtra.</h1>
+        <p class="text-lg max-w-3xl">Coordinate harvest requests, transport, mill reception, and regional conditions through one role-based workspace.</p>
+        <div class="flex flex-wrap gap-3">
+            <a sec:authorize="isAnonymous()" class="btn btn-primary" href="/signup">Get started</a>
+            <a sec:authorize="isAnonymous()" class="btn btn-outline" href="/login">Sign in</a>
+            <a sec:authorize="hasRole('FARMER')" class="btn btn-primary" href="/portal/farmer">Open my workspace</a>
+            <a sec:authorize="hasRole('LOGISTICS')" class="btn btn-primary" href="/portal/logistics">Open my workspace</a>
+            <a sec:authorize="hasRole('MILL')" class="btn btn-primary" href="/portal/mill">Open my workspace</a>
+        </div>
+    </section>
+
+    <section class="mb-10" aria-labelledby="glance-title">
+        <div class="section-heading"><div><div class="eyebrow">Historical reference · Maharashtra</div><h2 id="glance-title">Maharashtra at a glance</h2><p>Recent climate and production context, with links to the full state series.</p></div><a class="btn btn-outline btn-sm" href="/analytics">Full analytics</a></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <article class="card bg-base-100 text-base-content border border-base-300 card-body mini-chart-card" data-glance-card="enso" hidden><h3 class="card-title text-base text-base-content">NOAA CPC RONI (live)</h3><p class="text-sm text-base-content/75" data-glance-meta></p><div class="mini-chart-plot"><canvas id="home-enso-chart" aria-label="Recent ENSO index" role="img"></canvas></div><div class="mini-chart-table table-wrap" data-mini-table></div><a href="/analytics" class="link link-primary">Full analytics</a></article>
+            <article class="card bg-base-100 text-base-content border border-base-300 card-body mini-chart-card" data-glance-card="rain" hidden><h3 class="card-title text-base text-base-content">Rainfall · baseline 1,152.7 mm</h3><p class="text-sm text-base-content/75" data-glance-meta></p><div class="mini-chart-plot"><canvas id="home-rain-chart" aria-label="Recent rainfall" role="img"></canvas></div><div class="mini-chart-table table-wrap" data-mini-table></div><a href="/analytics" class="link link-primary">Full analytics</a></article>
+            <article class="card bg-base-100 text-base-content border border-base-300 card-body mini-chart-card" data-glance-card="sugar" hidden><h3 class="card-title text-base text-base-content">Sugar · baseline 90.0 LMT</h3><p class="text-sm text-base-content/75" data-glance-meta></p><div class="mini-chart-plot"><canvas id="home-sugar-chart" aria-label="Recent sugar production" role="img"></canvas></div><div class="mini-chart-table table-wrap" data-mini-table></div><a href="/analytics" class="link link-primary">Full analytics</a></article>
+            <article class="card bg-base-100 text-base-content border border-base-300 card-body mini-chart-card" data-glance-card="ethanol" hidden><h3 class="card-title text-base text-base-content">Ethanol · baseline 120.0 crore litres</h3><p class="text-sm text-base-content/75" data-glance-meta></p><div class="mini-chart-plot"><canvas id="home-ethanol-chart" aria-label="Recent ethanol production" role="img"></canvas></div><div class="mini-chart-table table-wrap" data-mini-table></div><a href="/analytics" class="link link-primary">Full analytics</a></article>
+        </div>
+        <p class="text-xs text-base-content/75 mt-3">Static historical series are reference snapshots; 2026 rainfall is year-to-date. ENSO live values use NOAA CPC RONI.</p>
+    </section>
+
+    <section id="roles" class="mb-10 scroll-mt-6">
+        <div class="section-heading"><div><div class="eyebrow">Role-based workspaces</div><h2>Built around your part of the journey</h2></div></div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <article class="card bg-base-100 text-base-content border border-base-300 card-body"><div class="eyebrow">01 · Grower</div><h3 class="text-xl font-semibold text-base-content">Farmer</h3><p>Manage plots, harvest requests, mill destinations, and transport bids.</p><a class="btn btn-outline mt-auto" href="/signup?role=FARMER">Create farmer account</a></article>
+            <article class="card bg-base-100 text-base-content border border-base-300 card-body"><div class="eyebrow">02 · Movement</div><h3 class="text-xl font-semibold text-base-content">Transporter / Logistics</h3><p>Browse requested trips, submit transport bids, and coordinate corridor movement.</p><a class="btn btn-outline mt-auto" href="/signup?role=LOGISTICS">Create logistics account</a></article>
+            <article class="card bg-base-100 text-base-content border border-base-300 card-body"><div class="eyebrow">03 · Processing</div><h3 class="text-xl font-semibold text-base-content">Sugar mill operator</h3><p>Record gate weights and quality, calculate payments, and track production.</p><a class="btn btn-outline mt-auto" href="/signup?role=MILL">Create mill account</a></article>
+        </div>
+    </section>
+
+    <section id="features" class="mb-10 scroll-mt-6">
+        <div class="section-heading"><div><div class="eyebrow">One connected view</div><h2>Tools for the whole supply chain</h2></div></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <article class="card bg-base-100 text-base-content border border-base-300 card-body"><h3 class="font-semibold text-base-content">Corridor route tracking</h3><p>Follow the connected route and demonstrate linked-list rerouting when a hub is disrupted.</p></article>
+            <article class="card bg-base-100 text-base-content border border-base-300 card-body"><h3 class="font-semibold text-base-content">Climate risk monitoring</h3><p>Review El Niño and rainfall context alongside supply-chain operations.</p></article>
+            <article class="card bg-base-100 text-base-content border border-base-300 card-body"><h3 class="font-semibold text-base-content">FRP and recovery calculation</h3><p>Estimate cane payments using weight, quality, and recovery information.</p></article>
+            <article class="card bg-base-100 text-base-content border border-base-300 card-body"><h3 class="font-semibold text-base-content">State analytics</h3><p>Explore historical climate, sugar, ethanol, and harvest production trends.</p></article>
+        </div>
+    </section>
+
+    <section id="how-it-works" class="mb-10 scroll-mt-6">
+        <div class="section-heading"><div><div class="eyebrow">Getting started</div><h2>Three steps to your workspace</h2></div></div>
+        <ul class="steps steps-vertical md:steps-horizontal w-full">
+            <li class="step step-primary"><span class="font-semibold">Create an account</span></li>
+            <li class="step step-primary"><span class="font-semibold">Open your role portal</span></li>
+            <li class="step step-primary"><span class="font-semibold">Track and decide</span></li>
+        </ul>
+    </section>
+
+    <section id="climate-snapshot" class="card bg-base-100 text-base-content border border-base-300 card-body mb-10" hidden>
+        <div class="eyebrow">Regional context</div><h2 class="text-xl font-semibold">Climate snapshot</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="stat bg-base-200"><span class="stat-title">Latest ENSO · RONI</span><strong class="stat-value text-lg" data-snapshot-enso>—</strong><span data-snapshot-oni></span><small data-snapshot-source></small><span class="badge badge-warning" data-snapshot-stale hidden>Stale</span></div>
+            <div class="stat bg-base-200"><span class="stat-title">Latest rainfall</span><strong class="stat-value text-lg" data-snapshot-rainfall>—</strong><span data-snapshot-deviation></span></div>
+        </div>
+        <p class="text-xs opacity-70">Historical reference data for context; it is not a local forecast.</p>
+    </section>
+</main>
+
+<footer class="border-t border-base-300 px-4 py-6 text-center text-sm opacity-80"><strong>MahaCane Tracker</strong> · Maharashtra region <span class="mx-2">·</span> Sample data is for demonstration.<div class="mx-auto mt-3 max-w-4xl text-xs" aria-label="Data sources"><strong>Data sources:</strong> NOAA CPC (ENSO), OpenWeather (forecast), OpenRouteService (routing), <a class="link" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (map tiles), and reference datasets copied from the project prototype, 2012 to 2026.</div></footer>
+<script th:src="@{/js/historical-charts.js(v='phase-d-1')}"></script>
+<script th:src="@{/js/home-analytics.js(v='phase-d-1')}"></script>
+<script>
+(() => {
+    const section = document.getElementById('climate-snapshot');
+    Promise.all([
+        fetch('/api/analytics/historical?refresh=true', { cache: 'no-store', headers: { Accept: 'application/json' } }).then(response => { if (!response.ok) throw new Error('Historical data unavailable'); return response.json(); }),
+        fetch('/api/enso?refresh=true', { cache: 'no-store', headers: { Accept: 'application/json' } }).then(response => response.ok ? response.json() : null).catch(() => null)
+    ]).then(([data, snapshot]) => {
+        snapshot ||= data.ENSO_LIVE;
+        const enso = snapshot?.latest || data.ENSO_DATA?.at(-1);
+        const rainfall = data.RAINFALL_DATA?.at(-1);
+        if (!enso || !rainfall) return;
+        document.querySelector('[data-snapshot-enso]').textContent = `${enso.phase || enso.statusBadge} · ${enso.season ? `${enso.season} ` : ''}${enso.year}`;
+        document.querySelector('[data-snapshot-oni]').textContent = `RONI ${enso.value ?? enso.oniPeak}°C · ${enso.strength || enso.intensityCategory}`;
+        if (snapshot) {
+            document.querySelector('[data-snapshot-source]').textContent = `Source: NOAA CPC, updated ${new Date(snapshot.lastUpdated).toLocaleString()}`;
+            document.querySelector('[data-snapshot-stale]').hidden = !snapshot.stale;
+        } else document.querySelector('[data-snapshot-source]').textContent = 'Bundled ENSO fallback';
+        const deviation = ((Number(rainfall.rainfallMm) - Number(data.RAINFALL_BASELINE_MM)) / Number(data.RAINFALL_BASELINE_MM) * 100).toFixed(1);
+        document.querySelector('[data-snapshot-rainfall]').textContent = `${rainfall.rainfallMm} mm · ${rainfall.year}`;
+        document.querySelector('[data-snapshot-deviation]').textContent = `${deviation}% vs state baseline · ${rainfall.category}`;
+        section.hidden = false;
+    }).catch(() => {});
+})();
+</script>
+</body>
+</html>

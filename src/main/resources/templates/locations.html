@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/common :: head('Locations')}"></head>
+
+<body data-page="locations" class="bg-base-200 text-base-content">
+    <div class="app-shell">
+        <aside th:replace="~{fragments/common :: sidebar('locations')}"></aside>
+        <main class="app-main">
+            <header th:replace="~{fragments/common :: topbar('Locations')}"></header>
+            <div class="page-content">
+                <div class="page-intro">
+                    <div>
+                        <div class="eyebrow">Network map</div>
+                        <p>Registered hubs and supply chain waypoints.</p>
+                    </div>
+                </div>
+                <section class="card bg-base-100 text-base-content border border-base-300 card-body table-panel">
+                    <div data-table="locations"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <div th:replace="~{fragments/common :: scripts}"></div>
+</body>
+
+</html>

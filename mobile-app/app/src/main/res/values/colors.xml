@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Exact MahaCane Tracker Website Theme Colors -->
+    <color name="colorPrimary">#123f2e</color>
+    <color name="colorPrimaryDark">#0d1e24</color>
+    <color name="colorAccent">#c9f269</color>
+    <color name="navigationColor">#f5f8f5</color>
+    <color name="navigationColorDark">#0a151a</color>
+</resources>

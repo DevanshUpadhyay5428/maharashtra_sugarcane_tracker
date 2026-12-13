@@ -1,0 +1,73 @@
+plugins {
+    id 'com.android.application'
+}
+
+def keystorePropsFile = rootProject.file("keystore.properties")
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+
+def appHost = project.findProperty("APP_HOST") ?: "mahacane-tracker.onrender.com"
+def appScheme = project.findProperty("APP_SCHEME") ?: "https"
+def appBaseUrl = project.findProperty("APP_BASE_URL") ?: "https://mahacane-tracker.onrender.com"
+def appPackageId = project.findProperty("APP_PACKAGE_ID") ?: "com.mahacane.tracker"
+
+android {
+    namespace 'com.mahacane.tracker'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId appPackageId
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+
+        resValue "string", "launchUrl", appBaseUrl
+        resValue "string", "appHost", appHost
+        resValue "string", "appScheme", appScheme
+        resValue "string", "assetStatements",
+                "[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"${appBaseUrl}\"}}]"
+
+        manifestPlaceholders = [
+                appHost  : appHost,
+                appScheme: appScheme,
+                launchUrl: appBaseUrl
+        ]
+    }
+
+    signingConfigs {
+        if (keystorePropsFile.exists()) {
+            release {
+                storeFile rootProject.file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keystorePropsFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

@@ -1,0 +1,13 @@
+.git
+.codex
+.idea
+.vscode
+target
+bin
+*.db
+*.db-*
+*.sqlite*
+.env
+.google-oauth.properties
+node_modules
+tools/screenshots/node_modules

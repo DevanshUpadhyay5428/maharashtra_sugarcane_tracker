@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/common :: head('Corridor status')}"></head>
+
+<body data-page="route" class="bg-base-200 text-base-content">
+    <div class="app-shell">
+        <aside th:replace="~{fragments/common :: sidebar('route')}"></aside>
+        <main class="app-main">
+            <header th:replace="~{fragments/common :: topbar('Corridor status')}"></header>
+            <div class="page-content">
+                <div class="page-intro">
+                    <div>
+                        <div class="eyebrow">Data structure / linked list</div>
+                        <p>Monitor corridor nodes and reroute around disruption. Disruptions on this page are simulated for demonstration.</p>
+                    </div><button class="btn btn-outline btn-sm" data-action="reset">Reset primary route</button>
+                </div>
+                <section class="card bg-base-100 text-base-content border border-base-300 card-body route-panel">
+                    <div class="route-track" data-route></div>
+                    <p class="status-line" data-route-status>Loading route...</p>
+                </section>
+                <section class="card bg-base-100 text-base-content border border-base-300 card-body">
+                    <div class="eyebrow">Risk summary</div>
+                    <div class="risk-summary" data-risk-summary></div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <div th:replace="~{fragments/common :: scripts}"></div>
+</body>
+
+</html>

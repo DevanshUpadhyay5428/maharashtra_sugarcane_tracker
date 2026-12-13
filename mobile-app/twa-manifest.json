@@ -1,0 +1,55 @@
+{
+  "packageId": "com.mahacane.tracker",
+  "host": "mahacane-tracker.onrender.com",
+  "name": "MahaCane Tracker",
+  "launcherName": "MahaCane",
+  "display": "standalone",
+  "themeColor": "#123f2e",
+  "themeColorDark": "#0d1e24",
+  "navigationColor": "#f5f8f5",
+  "navigationColorDark": "#0a151a",
+  "navigationDividerColor": "#d3e1d6",
+  "navigationDividerColorDark": "#29424a",
+  "backgroundColor": "#123f2e",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://mahacane-tracker.onrender.com/images/icon-512.png",
+  "maskableIconUrl": "https://mahacane-tracker.onrender.com/images/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./mahacane-release.keystore",
+    "alias": "mahacane"
+  },
+  "appVersionCode": 1,
+  "appVersionName": "1.0.0",
+  "shortcuts": [
+    {
+      "name": "Overview",
+      "shortName": "Overview",
+      "url": "https://mahacane-tracker.onrender.com/dashboard",
+      "chosenIconUrl": "https://mahacane-tracker.onrender.com/images/icon-192.png"
+    },
+    {
+      "name": "State Analytics",
+      "shortName": "Analytics",
+      "url": "https://mahacane-tracker.onrender.com/analytics",
+      "chosenIconUrl": "https://mahacane-tracker.onrender.com/images/icon-192.png"
+    },
+    {
+      "name": "Risk Alerts",
+      "shortName": "Alerts",
+      "url": "https://mahacane-tracker.onrender.com/alerts",
+      "chosenIconUrl": "https://mahacane-tracker.onrender.com/images/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://mahacane-tracker.onrender.com/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {
+    "locationDelegation": {
+      "enabled": true
+    }
+  },
+  "enableSiteSettingsShortcut": true,
+  "orientation": "portrait-primary"
+}

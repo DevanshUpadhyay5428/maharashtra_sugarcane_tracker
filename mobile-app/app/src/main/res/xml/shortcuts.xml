@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="overview"
+        android:shortcutLongLabel="@string/shortcut_overview_long"
+        android:shortcutShortLabel="@string/shortcut_overview_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://mahacane-tracker.onrender.com/dashboard"
+            android:targetClass="com.mahacane.tracker.MahaCaneLauncherActivity"
+            android:targetPackage="com.mahacane.tracker" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="analytics"
+        android:shortcutLongLabel="@string/shortcut_analytics_long"
+        android:shortcutShortLabel="@string/shortcut_analytics_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://mahacane-tracker.onrender.com/analytics"
+            android:targetClass="com.mahacane.tracker.MahaCaneLauncherActivity"
+            android:targetPackage="com.mahacane.tracker" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="alerts"
+        android:shortcutLongLabel="@string/shortcut_alerts_long"
+        android:shortcutShortLabel="@string/shortcut_alerts_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://mahacane-tracker.onrender.com/alerts"
+            android:targetClass="com.mahacane.tracker.MahaCaneLauncherActivity"
+            android:targetPackage="com.mahacane.tracker" />
+    </shortcut>
+</shortcuts>

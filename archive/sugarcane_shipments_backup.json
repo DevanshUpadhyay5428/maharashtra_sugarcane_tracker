@@ -1,0 +1,110 @@
+[
+  {
+    "shipmentId": "SHP-SCG-2026-001",
+    "originHub": "Satara Sugar Hub",
+    "destinationHub": "Mumbai Port (JNPT)",
+    "quantityTonnes": 5000,
+    "harvestDate": "2026-01-15",
+    "expectedDeliveryDate": "2026-03-15",
+    "elNinoRiskLevel": "HIGH",
+    "currentStatus": "IN_TRANSIT",
+    "notes": "Route: Satara -> Pune -> JNPT. El Niño drought risk in Satara region.",
+    "createdAt": "2026-10-22T05:02:37.251Z"
+  },
+  {
+    "shipmentId": "SHP-SCG-2026-002",
+    "originHub": "Kolhapur Sugar Hub",
+    "destinationHub": "Nagpur Export Terminal",
+    "quantityTonnes": 7200,
+    "harvestDate": "2026-01-20",
+    "expectedDeliveryDate": "2026-03-30",
+    "elNinoRiskLevel": "MEDIUM",
+    "currentStatus": "IN_TRANSIT",
+    "notes": "Route: Kolhapur -> Sangli -> Solapur -> Aurangabad -> Nagpur. Flood risk in Kolhapur.",
+    "createdAt": "2026-10-22T05:02:37.251Z"
+  },
+  {
+    "shipmentId": "SHP-SCG-2026-003",
+    "originHub": "Solapur Sugar Hub",
+    "destinationHub": "Pune Warehouse",
+    "quantityTonnes": 3800,
+    "harvestDate": "2026-02-01",
+    "expectedDeliveryDate": "2026-03-10",
+    "elNinoRiskLevel": "HIGH",
+    "currentStatus": "AT_ORIGIN",
+    "notes": "Route: Solapur -> Ahmednagar -> Pune. Severe El Niño heat wave alert.",
+    "createdAt": "2026-10-22T05:02:37.251Z"
+  },
+  {
+    "shipmentId": "SHP-SCG-2026-004",
+    "originHub": "Sangli Sugar Hub",
+    "destinationHub": "Mumbai Port (JNPT)",
+    "quantityTonnes": 4500,
+    "harvestDate": "2026-02-10",
+    "expectedDeliveryDate": "2026-04-01",
+    "elNinoRiskLevel": "LOW",
+    "currentStatus": "AT_ORIGIN",
+    "notes": "Route: Sangli -> Satara -> Pune -> JNPT. Normal conditions expected.",
+    "createdAt": "2026-10-22T05:02:37.251Z"
+  },
+  {
+    "shipmentId": "SHP-SCG-2026-005",
+    "originHub": "Ahmednagar Sugar Hub",
+    "destinationHub": "Nashik Collection Center",
+    "quantityTonnes": 2900,
+    "harvestDate": "2026-02-15",
+    "expectedDeliveryDate": "2026-03-20",
+    "elNinoRiskLevel": "MEDIUM",
+    "currentStatus": "IN_TRANSIT",
+    "notes": "Route: Ahmednagar -> Nashik. Moderate drought risk.",
+    "createdAt": "2026-10-22T05:02:37.251Z"
+  },
+  {
+    "shipmentId": "SHP-SCG-2026-006",
+    "originHub": "Nashik Collection Center",
+    "destinationHub": "Mumbai Port (JNPT)",
+    "quantityTonnes": 6100,
+    "harvestDate": "2026-01-25",
+    "expectedDeliveryDate": "2026-03-25",
+    "elNinoRiskLevel": "HIGH",
+    "currentStatus": "IN_TRANSIT",
+    "notes": "Route: Nashik -> Pune -> JNPT. El Niño induced irregular rainfall.",
+    "createdAt": "2026-10-22T05:02:37.251Z"
+  },
+  {
+    "shipmentId": "SHP-SCG-2026-007",
+    "originHub": "Aurangabad Transit Hub",
+    "destinationHub": "Nagpur Export Terminal",
+    "quantityTonnes": 3200,
+    "harvestDate": "2026-02-05",
+    "expectedDeliveryDate": "2026-04-05",
+    "elNinoRiskLevel": "LOW",
+    "currentStatus": "AT_ORIGIN",
+    "notes": "Route: Aurangabad -> Nagpur. Minimal El Niño impact.",
+    "createdAt": "2026-10-22T05:02:37.251Z"
+  },
+  {
+    "shipmentId": "SHP-SCG-2026-008",
+    "originHub": "Satara Sugar Hub",
+    "destinationHub": "Nagpur Export Terminal",
+    "quantityTonnes": 4800,
+    "harvestDate": "2026-01-10",
+    "expectedDeliveryDate": "2026-03-15",
+    "elNinoRiskLevel": "HIGH",
+    "currentStatus": "DELAYED",
+    "notes": "Route: Satara -> Pune -> Aurangabad -> Nagpur. Route disrupted - El Niño flooding at Pune.",
+    "createdAt": "2026-10-22T05:02:37.251Z"
+  },
+  {
+    "shipmentId": "SHP-SCG-2026-009",
+    "originHub": "Pune Hub",
+    "destinationHub": "Nagpur export",
+    "quantityTonnes": 1900,
+    "harvestDate": null,
+    "expectedDeliveryDate": null,
+    "elNinoRiskLevel": "MEDIUM",
+    "currentStatus": "IN_TRANSIT",
+    "notes": null,
+    "createdAt": "2026-10-23T10:44:39.188Z"
+  }
+]

@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MahaCane Tracker</title>
+    <!-- Google Fonts: Space Grotesk & DM Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5.8.3" rel="stylesheet" type="text/css">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
+    <!-- Chart.js for analytical visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Theme & Global Stylesheet -->
+    <script src="src/main/resources/static/js/theme.js"></script>
+    <script defer src="https://unpkg.com/lucide@1.44.0/dist/umd/lucide.js"></script>
+    <script src="src/main/resources/static/js/language.js?v=live-data-2"></script>
+    <link rel="stylesheet" href="src/main/resources/static/css/app.css?v=responsive-layout-1">
+    <link rel="stylesheet" href="src/main/resources/static/css/navbar-original.css?v=responsive-layout-1">
+    <style>
+        .spa-view { display: none; }
+        .spa-view.active { display: block; animation: fadeIn 0.2s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-link { cursor: pointer; }
+    </style>
+</head>
+<body data-page="dashboard">
+<div class="app-shell">
+    <!-- LEFT NAVIGATION SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+    <div>
+        <div class="brand">
+            <div class="brand-mark">MC</div>
+            <div>
+                <strong>MahaCane Tracker</strong>
+                <small>MAHARASHTRA REGION</small>
+            </div>
+        </div>
+        <nav id="app-nav">
+            <a class="nav-link active" data-target="dashboard"><span>01</span>Overview</a>
+            <a class="nav-link" data-target="shipments"><span>02</span>Shipments</a>
+            <a class="nav-link" data-target="farmer"><span>03</span>Farmer portal</a>
+            <a class="nav-link" data-target="logistics"><span>04</span>Logistics portal</a>
+            <a class="nav-link" data-target="mill"><span>05</span>Sugar mill portal</a>
+            <a class="nav-link" data-target="analytics"><span>06</span>State analytics</a>
+            <a class="nav-link" data-target="locations"><span>07</span>Locations</a>
+            <a class="nav-link" data-target="alerts"><span>08</span>Risk alerts</a>
+        </nav>
+    </div>
+    <div class="sidebar-footer">
+        <div class="sidebar-footer-row">
+            <span><span class="online-dot"></span> Link operational</span>
+            <span class="badge good">OFFLINE &amp; LIVE</span>
+        </div>
+        <div class="mono">MAHARASHTRA / CORRIDOR 01</div>
+    </div>
+</aside>
+<!-- MAIN APPLICATION VIEWPORT -->
+    <main class="app-main">
+        <!-- TOPBAR -->
+        <header class="topbar">
+    <div class="topbar-title">
+        <button type="button" class="mobile-menu" data-menu aria-expanded="false" aria-controls="sidebar">Menu</button>
+        <div>
+            <div class="eyebrow">Live operations / <span data-date></span></div>
+            <h1 id="topbar-page-title">Network overview</h1>
+        </div>
+    </div>
+    <div class="topbar-actions">
+        <label class="search">
+            <span>⌕</span>
+            <input data-search placeholder="Search records..." oninput="handleGlobalSearch(this.value)">
+        </label>
+        <button class="button button-primary" onclick="showNewShipmentModal()">+ New shipment</button>
+        <div class="theme-control">
+            <details>
+                <summary class="button theme-toggle" aria-label="Choose color theme">
+                    <span class="theme-icon" data-theme-icon aria-hidden="true">◐</span>
+                </summary>
+                <div class="theme-menu" role="group" aria-label="Color theme">
+                    <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+                    <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+                    <button type="button" data-theme-choice="system" aria-pressed="true">System</button>
+                </div>
+            </details>
+        </div>
+        <button type="button" class="language-toggle" data-language-toggle aria-label="Switch language">English</button>
+    </div>
+</header>
+<!-- =============================================================== -->
+        <!-- TAB 1: OVERVIEW DASHBOARD                                       -->
+        <!-- =============================================================== -->
+        <div class="page-content spa-view active" id="view-dashboard">
+            <div class="page-intro">
+                <div>
+                    <div class="eyebrow">Operations command</div>
+                    <p>Follow active sugarcane shipments, check delivery conditions, and review any issues that need attention.</p>
+                </div>
+                <span class="mono" data-sync>SYNC LIVE</span>
+            </div>
+
+            <!-- METRIC CARDS -->
+            <div class="stats grid grid-cols-2 xl:grid-cols-4 gap-4 w-full">
+                <article class="stat bg-base-100 border border-base-300">
+                    <span class="eyebrow">Shipments</span>
+                    <strong data-metric="shipments">6</strong>
+                    <small>active consignments</small>
+                </article>
+                <article class="stat bg-base-100 border border-base-300">
+                    <span class="eyebrow">Network risk</span>
+                    <strong data-metric="risk">MEDIUM</strong>
+                    <small data-risk-note>corridor conditions monitored</small>
+                </article>
+                <article class="stat bg-base-100 border border-base-300">
+                    <span class="eyebrow">Connected hubs</span>
+                    <strong data-metric="route">4</strong>
+                    <small>on the delivery corridor</small>
+                </article>
+                <article class="stat bg-base-100 border border-base-300">
+                    <span class="eyebrow">Locations</span>
+                    <strong data-metric="locations">4</strong>
+                    <small>registered hubs</small>
+                </article>
+            </div>
+
+            <!-- CORRIDOR MONITOR & ATTENTION QUEUE -->
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                <section class="card bg-base-100 border border-base-300 card-body route-panel">
+                    <div class="section-heading">
+                        <div>
+                    <div class="eyebrow">Delivery corridor</div>
+                        <h2>Current delivery route</h2>
+                        <p>See the main hubs used by active sugarcane shipments and check for service interruptions.</p>
+                        </div>
+                        <div class="route-panel-actions">
+                            <button class="btn btn-sm btn-error btn-soft" data-action="disrupt" onclick="simulateDisruption()">Simulate route issue (demo)</button>
+                            <button class="btn btn-outline btn-sm" onclick="resetRoute()">Clear route issue</button>
+                        </div>
+                    </div>
+                    <div class="route-track" data-route id="dashboard-route-track"></div>
+                    <p class="status-line" data-route-status id="dashboard-route-status">Main route is operating normally.</p>
+                </section>
+
+                <section class="card bg-base-100 border border-base-300 card-body">
+                    <div class="eyebrow">Attention queue</div>
+                    <div class="section-heading compact">
+                        <h2>Risk signals</h2>
+                        <a href="javascript:void(0)" onclick="switchTab('alerts')">View all</a>
+                    </div>
+                    <div data-signals id="dashboard-signals"></div>
+                </section>
+            </div>
+
+            <!-- CHARTS -->
+            <section class="card bg-base-100 border border-base-300 card-body chart-panel">
+                <div class="section-heading compact">
+                    <div>
+                        <div class="eyebrow">Shipment mix</div>
+                        <h2>El Niño risk distribution</h2>
+                    </div>
+                    <span class="chart-note">Current loaded register</span>
+                </div>
+                <div class="risk-chart" data-risk-chart id="dashboard-risk-chart"></div>
+            </section>
+
+            <section class="card bg-base-100 border border-base-300 card-body chart-panel">
+                <div class="section-heading compact">
+                    <div>
+                        <div class="eyebrow">Shipment volume</div>
+                        <h2>Tonnes by harvest month</h2>
+                    </div>
+                    <span class="chart-note">Synthetic sample data</span>
+                </div>
+                <div class="risk-chart" data-volume-chart id="dashboard-volume-chart"></div>
+            </section>
+
+            <!-- RECENT SHIPMENTS -->
+            <section class="card bg-base-100 border border-base-300 card-body table-panel">
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">Latest movement</div>
+                        <h2>Shipment activity</h2>
+                    </div>
+                    <a href="javascript:void(0)" onclick="switchTab('shipments')">Open register <span>→</span></a>
+                </div>
+                <div data-table="recent-shipments" id="dashboard-recent-table"></div>
+            </section>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- TAB 2: ROUTE TRACKER                                            -->
+        <!-- =============================================================== -->
+        <div class="page-content spa-view" id="view-route">
+            <div class="page-intro">
+                <div>
+                    <div class="eyebrow">Data structure / singly linked list</div>
+                    <p>Inspect corridor waypoints and simulate rerouting around a disruption.</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="resetRoute()">Reset primary route</button>
+            </div>
+            <section class="card bg-base-100 border border-base-300 card-body route-panel">
+                <div class="route-track" id="full-route-track"></div>
+                <p class="status-line" id="full-route-status">Main route is operating normally.</p>
+            </section>
+            <section class="card bg-base-100 border border-base-300 card-body mt-4" id="full-risk-summary"></section>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- TAB 3: SHIPMENTS REGISTER                                       -->
+        <!-- =============================================================== -->
+        <div class="page-content spa-view" id="view-shipments">
+            <div class="page-intro">
+                <div>
+                    <div class="eyebrow">Operations register</div>
+                    <p>Track every sugarcane consignment across the Maharashtra transit corridor.</p>
+                </div>
+                <button class="btn btn-sm btn-primary" onclick="showNewShipmentModal()">+ Add shipment</button>
+            </div>
+            <div class="stats grid grid-cols-2 xl:grid-cols-4 gap-4 w-full page-metrics" id="shipment-summary"></div>
+            <section class="card bg-base-100 border border-base-300 card-body shipment-flow-panel">
+                <div class="section-heading compact"><div><div class="eyebrow">At a glance</div><h2>Shipment status</h2></div><span class="chart-note">Current register</span></div>
+                <div id="shipment-status-bars" class="risk-chart"></div>
+            </section>
+            <section class="card bg-base-100 border border-base-300 card-body table-panel">
+                <div data-table="shipments" id="full-shipments-table"></div>
+            </section>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- TAB 4: FARMER PORTAL                                            -->
+        <!-- =============================================================== -->
+        <div class="page-content spa-view" id="view-farmer" data-farmer-view>
+                <div class="page-intro">
+                <div>
+                    <div class="eyebrow">Farmer Workspace</div>
+                    <p>Plan a harvest, compare transport offers, and follow cane delivery to your selected mill.</p>
+                </div>
+                <span class="mono">MAHARASHTRA / CORRIDOR 01</span>
+            </div>
+            <div id="farmer-portal-root"></div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- TAB 5: LOGISTICS PORTAL                                         -->
+        <!-- =============================================================== -->
+        <div class="page-content spa-view" id="view-logistics">
+            <div class="page-intro">
+                <div>
+                    <div class="eyebrow">Logistics &amp; Transport Workspace</div>
+                    <p>Review cane pickup requests, plan around local weather, and submit transport offers.</p>
+                </div>
+                <span class="mono">MAHARASHTRA / CORRIDOR 01</span>
+            </div>
+            <div id="logistics-portal-root"></div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- TAB 6: SUGAR MILL PORTAL                                        -->
+        <!-- =============================================================== -->
+        <div class="page-content spa-view" id="view-mill">
+            <div class="page-intro">
+                <div>
+                    <div class="eyebrow">Sugar Mill Workspace</div>
+                    <p>Record cane deliveries, review quality, calculate farmer payments, and monitor production.</p>
+                </div>
+                <span class="mono">MAHARASHTRA / CORRIDOR 01</span>
+            </div>
+            <div id="mill-portal-root"></div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- TAB 7: STATE ANALYTICS                                          -->
+        <!-- =============================================================== -->
+        <div class="page-content spa-view" id="view-analytics">
+            <div class="page-intro">
+                <div>
+                    <div class="eyebrow">State reference data</div>
+                    <h2>Macro Climate &amp; Production Analytics</h2>
+                    <p>Five interactive charts and complete Maharashtra historical records (2012–2026). Search filters every table.</p>
+                </div>
+            </div>
+            <div class="stats grid grid-cols-2 xl:grid-cols-4 gap-4 w-full page-metrics" id="analytics-summary"></div>
+            <label class="history-search">Filter all tables <input id="history-search" type="search" placeholder="Search year, season, event, note…" oninput="filterAnalyticsTables(this.value)" autocomplete="off"></label>
+            <p class="data-disclaimer">Climate tables use NOAA CPC and the project historical series. Plot weather is requested live from OpenWeather when configured, otherwise Open-Meteo. Rainfall for 2026 is year-to-date in the source series.</p>
+            <div id="analytics-sections-container"></div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- TAB 8: LOCATIONS REGISTER                                       -->
+        <!-- =============================================================== -->
+        <div class="page-content spa-view" id="view-locations">
+            <div class="page-intro">
+                <div>
+                    <div class="eyebrow">Network map</div>
+                    <p>Registered hubs, cooperative sugar mills, and export waypoints across Maharashtra.</p>
+                </div>
+            </div>
+            <div class="stats grid grid-cols-2 xl:grid-cols-4 gap-4 w-full page-metrics" id="location-summary"></div>
+            <section class="card bg-base-100 border border-base-300 card-body route-panel location-route-panel">
+                <div class="section-heading compact"><div><div class="eyebrow">Maharashtra corridor</div><h2>Connected hubs</h2></div><a href="javascript:void(0)" onclick="switchTab('shipments')">View shipments →</a></div>
+                <div class="route-track" id="locations-route-track"></div>
+            </section>
+            <section class="card bg-base-100 border border-base-300 card-body table-panel">
+                <div data-table="locations" id="full-locations-table"></div>
+            </section>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- TAB 9: RISK ALERTS                                              -->
+        <!-- =============================================================== -->
+        <div class="page-content spa-view" id="view-alerts">
+            <div class="page-intro">
+                <div>
+                    <div class="eyebrow">Weather and delivery updates</div>
+                    <p>Review shipment risks, weather signals, and route service issues that may affect delivery.</p>
+                </div>
+            </div>
+            <div class="stats grid grid-cols-2 xl:grid-cols-4 gap-4 w-full page-metrics" id="alert-summary"></div>
+            <section class="card bg-base-100 border border-base-300 card-body alert-guidance"><div class="eyebrow">What to do</div><h2>Review delayed shipments first</h2><p>Use shipment risk and route status together. Contact the assigned transporter if a consignment is delayed or a hub is disrupted.</p><button type="button" class="btn btn-outline btn-sm" onclick="switchTab('shipments')">Open shipment register →</button></section>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="full-alerts-grid"></div>
+        </div>
+    </main>
+</div>
+
+<!-- =================================================================== -->
+<!-- NEW SHIPMENT MODAL                                                  -->
+<!-- =================================================================== -->
+<div id="new-shipment-modal" class="hidden fixed inset-0 z-50 bg-neutral text-neutral-content backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="card bg-base-100 border border-base-300 card-body form-panel" style="max-width: 600px; width: 100%;">
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">Create record</div>
+                <h2>New shipment</h2>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="hideNewShipmentModal()">Close</button>
+        </div>
+        <form onsubmit="handleCreateShipmentSubmit(event)">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <label>Shipment ID
+                    <input required id="modal-shipment-id" placeholder="SHP-MH-2407">
+                </label>
+                <label>Quantity tonnes
+                    <input required id="modal-shipment-qty" type="number" placeholder="120" value="100">
+                </label>
+                <label>Origin hub
+                    <select id="modal-shipment-origin">
+                        <option value="Satara Sugar Hub">Satara Sugar Hub</option>
+                        <option value="Kolhapur Cane Center">Kolhapur Cane Center</option>
+                        <option value="Solapur Mill Terminal">Solapur Mill Terminal</option>
+                        <option value="Pune Warehouse">Pune Warehouse</option>
+                    </select>
+                </label>
+                <label>Destination hub
+                    <select id="modal-shipment-dest">
+                        <option value="Mumbai Port (JNPT)">Mumbai Port (JNPT)</option>
+                        <option value="Nagpur Export Terminal">Nagpur Export Terminal</option>
+                        <option value="Pune Warehouse">Pune Warehouse</option>
+                    </select>
+                </label>
+                <label>Risk
+                    <select id="modal-shipment-risk">
+                        <option value="LOW">LOW</option>
+                        <option value="MEDIUM" selected>MEDIUM</option>
+                        <option value="HIGH">HIGH</option>
+                    </select>
+                </label>
+                <label>Status
+                    <select id="modal-shipment-status">
+                        <option value="IN_TRANSIT" selected>IN_TRANSIT</option>
+                        <option value="DELIVERED">DELIVERED</option>
+                        <option value="DELAYED">DELAYED</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn-sm btn-primary" type="submit">Create shipment</button>
+        </form>
+    </div>
+</div>
+
+<div id="app-toast-container" class="toast toast-top toast-end z-50 pointer-events-none" aria-live="polite"></div>
+
+<!-- =================================================================== -->
+<!-- JAVASCRIPT MODULES                                                  -->
+<!-- =================================================================== -->
+<script src="src/main/resources/static/js/historical_data.js"></script>
+<script>window.MAHA_LEGACY_MODE = true;</script>
+<script src="src/main/resources/static/js/store.js"></script>
+<script src="src/main/resources/static/js/integration-status.js"></script>
+<script src="src/main/resources/static/js/map_engine.js"></script>
+<script src="src/main/resources/static/js/farmer_portal.js"></script>
+<script src="src/main/resources/static/js/logistics_portal.js"></script>
+<script src="src/main/resources/static/js/mill_portal.js"></script>
+<script src="src/main/resources/static/js/historical-charts.js"></script>
+<script src="src/main/resources/static/js/landing-analytics.js"></script>
+
+<!-- STANDALONE APPLICATION ORCHESTRATOR SCRIPT -->
+<script>
+    // Global Application State (Pre-populated with rich Maharashtra demo data)
+    window.AppState = {
+        activeTab: 'dashboard',
+        shipments: [
+            { shipmentId: 'SHP-MH-2401', originHub: 'Satara Sugar Hub', destinationHub: 'Pune Warehouse', quantityTonnes: 96, harvestDate: '2026-08-04', elNinoRiskLevel: 'LOW', currentStatus: 'IN_TRANSIT' },
+            { shipmentId: 'SHP-MH-2402', originHub: 'Pune Warehouse', destinationHub: 'Mumbai Port (JNPT)', quantityTonnes: 124, harvestDate: '2026-08-18', elNinoRiskLevel: 'MEDIUM', currentStatus: 'IN_TRANSIT' },
+            { shipmentId: 'SHP-MH-2403', originHub: 'Satara Sugar Hub', destinationHub: 'Nagpur Export Terminal', quantityTonnes: 72, harvestDate: '2026-09-02', elNinoRiskLevel: 'HIGH', currentStatus: 'DELAYED' },
+            { shipmentId: 'SHP-MH-2404', originHub: 'Pune Warehouse', destinationHub: 'Mumbai Port (JNPT)', quantityTonnes: 148, harvestDate: '2026-09-11', elNinoRiskLevel: 'LOW', currentStatus: 'DELIVERED' },
+            { shipmentId: 'SHP-MH-2405', originHub: 'Mumbai Port (JNPT)', destinationHub: 'Nagpur Export Terminal', quantityTonnes: 110, harvestDate: '2026-10-03', elNinoRiskLevel: 'MEDIUM', currentStatus: 'IN_TRANSIT' },
+            { shipmentId: 'SHP-MH-2406', originHub: 'Satara Sugar Hub', destinationHub: 'Pune Warehouse', quantityTonnes: 88, harvestDate: '2026-10-12', elNinoRiskLevel: 'LOW', currentStatus: 'IN_TRANSIT' }
+        ],
+        locations: [
+            { name: 'Satara Sugar Hub', locationType: 'ORIGIN', city: 'Satara', state: 'Maharashtra', country: 'India' },
+            { name: 'Pune Warehouse', locationType: 'WAREHOUSE', city: 'Pune', state: 'Maharashtra', country: 'India' },
+            { name: 'Mumbai Port (JNPT)', locationType: 'PORT', city: 'Navi Mumbai', state: 'Maharashtra', country: 'India' },
+            { name: 'Nagpur Export Terminal', locationType: 'TERMINAL', city: 'Nagpur', state: 'Maharashtra', country: 'India' }
+        ],
+        route: [
+            { nodeId: 'NODE-1', locationName: 'Satara Sugar Hub', locationCity: 'Satara', disrupted: false },
+            { nodeId: 'NODE-2', locationName: 'Pune Warehouse', locationCity: 'Pune', disrupted: false },
+            { nodeId: 'NODE-3', locationName: 'Mumbai Port (JNPT)', locationCity: 'Navi Mumbai', disrupted: false },
+            { nodeId: 'NODE-4', locationName: 'Nagpur Export Terminal', locationCity: 'Nagpur', disrupted: false }
+        ],
+        risk: {
+            overallRisk: 'MEDIUM',
+            message: 'Primary corridor operates with moderate El Niño rainfall variability. Rerouting bypass ready.'
+        }
+    };
+
+    // Helper functions
+    const escapeHtml = value => String(value ?? '-').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    const shipmentBadge = value => {
+        const text = String(value ?? 'UNKNOWN');
+        const tone = /HIGH|DISRUPT|DELAY/i.test(text) ? 'badge-error' : /MEDIUM|WARN|VULNERABLE/i.test(text) ? 'badge-warning' : /LOW|DELIVERED|OPERATIONAL|CLEAR/i.test(text) ? 'badge-success' : 'badge-neutral';
+        return `<span class="badge ${tone}">${escapeHtml(text.replaceAll('_', ' '))}</span>`;
+    };
+    const row = cells => `<tr>${cells.map(cell => `<td>${cell}</td>`).join('')}</tr>`;
+
+    // Render Linked List Route Waypoints
+    function renderRouteMarkup(containerId, allowReroute) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        const nodes = window.AppState.route;
+        container.innerHTML = nodes.map((node, index) =>
+            `${index ? '<span class="route-arrow">→</span>' : ''}` +
+            `<div class="route-node ${node.disrupted ? 'disrupted' : ''}">` +
+            `  <span class="node-label">HUB ${String(index + 1).padStart(2, '0')}</span>` +
+            `  ${node.disrupted ? shipmentBadge('DISRUPTED') : '<span class="online-dot"></span>'}` +
+            `  <strong>${escapeHtml(node.locationName || node.nodeId)}</strong>` +
+            `  <small>${escapeHtml(node.locationCity || 'PRIMARY CORRIDOR')}</small>` +
+            `  ${allowReroute && !node.disrupted ? `<button class="btn btn-sm btn-error btn-soft" style="margin-top:8px; padding:4px 8px; font-size:10px;" onclick="rerouteNode('${node.nodeId}')">Reroute</button>` : ''}` +
+            `</div>`
+        ).join('');
+    }
+
+    // Render Shipment Tables
+    function renderShipmentsTables() {
+        const rows = window.AppState.shipments.map(item =>
+            row([
+                `<span class="mono">${escapeHtml(item.shipmentId)}</span>`,
+                escapeHtml(item.originHub),
+                escapeHtml(item.destinationHub),
+                `${escapeHtml(item.quantityTonnes)} t`,
+                shipmentBadge(item.elNinoRiskLevel),
+                shipmentBadge(item.currentStatus)
+            ])
+        );
+
+        const tableHtml = rows.length
+            ? `<table class="table table-zebra w-full"><thead><tr><th>Shipment</th><th>Origin</th><th>Destination</th><th>Tonnes</th><th>Risk</th><th>Status</th></tr></thead><tbody>${rows.join('')}</tbody></table>`
+            : '<div class="empty-state">No records available.</div>';
+
+        const recentRows = rows.slice(0, 5);
+        const recentHtml = recentRows.length
+            ? `<table class="table table-zebra w-full"><thead><tr><th>Shipment</th><th>Origin</th><th>Destination</th><th>Tonnes</th><th>Risk</th><th>Status</th></tr></thead><tbody>${recentRows.join('')}</tbody></table>`
+            : '<div class="empty-state">No records available.</div>';
+
+        const fullTable = document.getElementById('full-shipments-table');
+        if (fullTable) fullTable.innerHTML = tableHtml;
+
+        const recentTable = document.getElementById('dashboard-recent-table');
+        if (recentTable) recentTable.innerHTML = recentHtml;
+    }
+
+    // Render Locations Table
+    function renderLocationsTable() {
+        const rows = window.AppState.locations.map(item =>
+            row([
+                `<strong>${escapeHtml(item.name)}</strong>`,
+                shipmentBadge(item.locationType),
+                escapeHtml(item.city),
+                escapeHtml(item.state),
+                escapeHtml(item.country)
+            ])
+        );
+        const html = `<table class="table table-zebra w-full"><thead><tr><th>Hub</th><th>Type</th><th>City</th><th>State</th><th>Country</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+        const container = document.getElementById('full-locations-table');
+        if (container) container.innerHTML = html;
+    }
+
+    // Render Risk & Volume Charts
+    function renderRiskChart() {
+        const chart = document.getElementById('dashboard-risk-chart');
+        if (!chart) return;
+        const counts = ['HIGH', 'MEDIUM', 'LOW'].map(level => ({
+            level,
+            count: window.AppState.shipments.filter(item => String(item.elNinoRiskLevel).toUpperCase() === level).length
+        }));
+        const maximum = Math.max(...counts.map(item => item.count), 1);
+        chart.innerHTML = counts.map(item =>
+            `<div class="chart-row"><span>${item.level}</span><div class="chart-track"><i class="chart-bar chart-${item.level.toLowerCase()}" style="width:${Math.max(8, item.count / maximum * 100)}%"></i></div><strong>${item.count}</strong></div>`
+        ).join('');
+    }
+
+    function renderVolumeChart() {
+        const chart = document.getElementById('dashboard-volume-chart');
+        if (!chart) return;
+        const totals = new Map();
+        window.AppState.shipments.forEach(item => {
+            const month = /^\d{4}-\d{2}/.exec(item.harvestDate || '')?.[0];
+            if (month && Number.isFinite(Number(item.quantityTonnes))) totals.set(month, (totals.get(month) || 0) + Number(item.quantityTonnes));
+        });
+        const months = [...totals].sort(([a], [b]) => a.localeCompare(b));
+        if (!months.length) { chart.innerHTML = '<div class="empty-state">No dated shipment records to chart.</div>'; return; }
+        const maximum = Math.max(...months.map(([, tonnes]) => tonnes));
+        chart.innerHTML = months.map(([month, tonnes]) =>
+            `<div class="chart-row"><span>${month}</span><div class="chart-track"><i class="chart-bar chart-low" style="width:${tonnes / maximum * 100}%"></i></div><strong>${tonnes.toLocaleString()} t</strong></div>`
+        ).join('');
+    }
+
+    function networkRiskSummary() {
+        const shipments = window.AppState.shipments || [], route = window.AppState.route || [], risk = window.AppState.risk || {};
+        const count = (value, fallback) => value !== undefined && value !== null && Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : fallback;
+        const countRisk = level => shipments.filter(item => String(item.elNinoRiskLevel || item.riskLevel || '').toUpperCase() === level).length;
+        const high = count(risk.highRiskCount, countRisk('HIGH')), medium = count(risk.mediumRiskCount, countRisk('MEDIUM'));
+        const disrupted = count(risk.disruptedHubs, route.filter(node => node.disrupted).length), total = count(risk.totalShipments, shipments.length), nodes = count(risk.corridorNodes, route.length);
+        const level = risk.overallRisk ? String(risk.overallRisk).toUpperCase() : high > 0 || disrupted > 0 ? 'HIGH' : medium > 0 ? 'MEDIUM' : total > 0 ? 'LOW' : 'NO DATA';
+        const message = risk.message || `${high} high-risk ${high === 1 ? 'shipment' : 'shipments'} and ${medium} medium-risk ${medium === 1 ? 'shipment' : 'shipments'}; ${disrupted} of ${nodes} corridor ${nodes === 1 ? 'hub' : 'hubs'} disrupted.`;
+        return { level, high, medium, disrupted, total, nodes, message };
+    }
+    function renderAlertSummary() {
+        const target = document.getElementById('alert-summary'); if (!target) return;
+        const summary = networkRiskSummary();
+        target.innerHTML = '<article class=\"stat bg-base-100 border border-base-300\"><span class=\"eyebrow\">Network risk</span><div>' + shipmentBadge(summary.level) + '</div><small>' + escapeHtml(summary.message) + '</small></article>' +
+            '<article class=\"stat bg-base-100 border border-base-300\"><span class=\"eyebrow\">High-risk shipments</span><strong>' + escapeHtml(summary.high) + '</strong><small>review these first</small></article>' +
+            '<article class=\"stat bg-base-100 border border-base-300\"><span class=\"eyebrow\">Medium-risk shipments</span><strong>' + escapeHtml(summary.medium) + '</strong><small>monitor delivery conditions</small></article>' +
+            '<article class=\"stat bg-base-100 border border-base-300\"><span class=\"eyebrow\">Disrupted hubs</span><strong>' + escapeHtml(summary.disrupted) + ' of ' + escapeHtml(summary.nodes) + '</strong><small>on the active corridor</small></article>';
+    }
+    function latestRecord(rows) { return Array.isArray(rows) ? rows.reduce((latest,row) => !latest || Number(row.year) > Number(latest.year) ? row : latest, null) : null; }
+    function renderSignalsAndAlerts() {
+        const disrupted = window.AppState.route.filter(node => node.disrupted), signals = document.getElementById('dashboard-signals');
+        if (signals) signals.innerHTML = disrupted.length ? disrupted.map(node => '<div class=\"alert-card\"><strong>' + escapeHtml(node.locationName || node.nodeId) + ' disruption</strong><p>' + escapeHtml(node.disruptionReason || 'Reroute recommended around this corridor waypoint.') + '</p></div>').join('') : '<div class=\"empty-state\">No active corridor disruptions. All 4 hubs operational.</div>';
+        const target = document.getElementById('full-alerts-grid'); if (!target) return;
+        const shipments = (window.AppState.shipments || []).filter(item => ['HIGH','MEDIUM'].includes(String(item.elNinoRiskLevel || item.riskLevel || '').toUpperCase()))
+            .sort((a,b) => ({HIGH:0,MEDIUM:1}[String(a.elNinoRiskLevel || a.riskLevel).toUpperCase()] - {HIGH:0,MEDIUM:1}[String(b.elNinoRiskLevel || b.riskLevel).toUpperCase()]));
+        const shipmentRows = shipments.map(item => '<tr><td><span class=\"mono\">' + escapeHtml(item.shipmentId) + '</span></td><td>' + escapeHtml(item.originHub) + ' → ' + escapeHtml(item.destinationHub) + '</td><td>' + escapeHtml(item.quantityTonnes) + ' t</td><td>' + escapeHtml(item.harvestDate) + '</td><td>' + escapeHtml(item.expectedDeliveryDate) + '</td><td>' + shipmentBadge(item.currentStatus) + '</td><td>' + shipmentBadge(item.elNinoRiskLevel || item.riskLevel) + '</td></tr>').join('');
+        const disruptionRows = disrupted.map(node => '<tr><td>' + escapeHtml(node.locationName || node.nodeId) + '</td><td>' + escapeHtml(node.disruptionReason || 'Disruption has been reported at this hub.') + '</td></tr>').join('');
+        const data = window.MahaData || {}, enso = latestRecord(data.ENSO_DATA), rainfall = latestRecord(data.RAINFALL_DATA), baseline = Number(data.RAINFALL_BASELINE_MM);
+        const deviation = rainfall && Number.isFinite(baseline) && baseline > 0 ? ((Number(rainfall.rainfallMm)-baseline)/baseline*100).toFixed(2) : rainfall?.pctDeviation;
+        const climate = enso || rainfall ? '<div class=\"grid grid-cols-1 md:grid-cols-2 gap-4\"><article class=\"card bg-base-200 border border-base-300 card-body\"><h3 class=\"card-title\">Latest ENSO observation</h3>' + (enso ? '<p><strong>'+escapeHtml(enso.year)+'</strong> · ONI peak <strong>'+escapeHtml(enso.oniPeak)+' °C</strong></p><div>'+shipmentBadge(enso.statusBadge)+' '+shipmentBadge(enso.intensityCategory)+'</div>' : '<p class=\"empty-state\">No ENSO record available.</p>') + '</article><article class=\"card bg-base-200 border border-base-300 card-body\"><h3 class=\"card-title\">Latest rainfall</h3>' + (rainfall ? '<p><strong>'+escapeHtml(rainfall.year)+'</strong> · '+escapeHtml(rainfall.rainfallMm)+' mm · '+escapeHtml(deviation)+'% vs '+escapeHtml(baseline)+' mm baseline</p><div>'+shipmentBadge(rainfall.category)+'</div>' : '<p class=\"empty-state\">No rainfall record available.</p>') + '</article></div>' : '<p class=\"empty-state\">Historical climate data is unavailable here.</p>';
+        const role = String(window.AppState.currentUser?.role || window.AppState.role || '').toUpperCase(), routeLink = role.includes('LOGISTICS') ? '<a class=\"link link-primary\" href=\"javascript:void(0)\" onclick=\"switchTab(\'route\')\">Open Corridor status</a>' : '';
+        target.innerHTML = '<section class=\"card bg-base-100 border border-base-300 card-body xl:col-span-2\"><div class=\"section-heading compact\"><div><div class=\"eyebrow\">Shipment risk</div><h2>Shipments needing attention</h2></div></div><div class=\"table-scroll\">' + (shipmentRows ? '<table class=\"table table-zebra w-full\"><thead><tr><th>Shipment</th><th>Origin → Destination</th><th>Tonnes</th><th>Harvest date</th><th>Expected delivery</th><th>Status</th><th>Risk</th></tr></thead><tbody>'+shipmentRows+'</tbody></table>' : '<div class=\"empty-state\">No high or medium risk shipments.</div>') + '</div></section>' +
+            '<section class=\"card bg-base-100 border border-base-300 card-body\"><div class=\"section-heading compact\"><div><div class=\"eyebrow\">Route service</div><h2>Corridor disruptions</h2></div>'+routeLink+'</div><div class=\"table-scroll\">'+(disruptionRows ? '<table class=\"table table-zebra w-full\"><thead><tr><th>Hub</th><th>Disruption reason</th></tr></thead><tbody>'+disruptionRows+'</tbody></table>' : '<div class=\"empty-state\">All corridor hubs are operational.</div>')+'</div></section>' +
+            '<section class=\"card bg-base-100 border border-base-300 card-body\"><div class=\"section-heading compact\"><div><div class=\"eyebrow\">Regional conditions</div><h2>Climate context</h2></div><a class=\"link link-primary\" href=\"javascript:void(0)\" onclick=\"switchTab(\'analytics\')\">State analytics</a></div>'+climate+'</section>';
+    }
+
+    function renderOperationalSummaries() {
+        const shipments = window.AppState.shipments;
+        const locations = window.AppState.locations;
+        const delayed = shipments.filter(item => item.currentStatus === 'DELAYED').length;
+        const highRisk = shipments.filter(item => item.elNinoRiskLevel === 'HIGH').length;
+        const inTransit = shipments.filter(item => item.currentStatus === 'IN_TRANSIT').length;
+        const totalTonnes = shipments.reduce((sum, item) => sum + Number(item.quantityTonnes || 0), 0);
+        const cards = items => items.map(item => '<article class="stat bg-base-100 border border-base-300"><span class="eyebrow">' + item[0] + '</span><strong>' + item[1] + '</strong><small>' + item[2] + '</small></article>').join('');
+        const setCards = (id, items) => { const target = document.getElementById(id); if (target) target.innerHTML = cards(items); };
+        setCards('shipment-summary', [
+            ['Active consignments', shipments.length, 'in the current register'],
+            ['In transit', inTransit, 'moving between hubs'],
+            ['Delayed', delayed, 'need an updated arrival time'],
+            ['Total cane', totalTonnes.toLocaleString('en-IN') + ' t', 'across listed shipments']
+        ]);
+        const bars = document.getElementById('shipment-status-bars');
+        if (bars) {
+            const statuses = ['IN_TRANSIT', 'DELIVERED', 'DELAYED'];
+            const counts = statuses.map(status => [status.replace('_', ' '), shipments.filter(item => item.currentStatus === status).length]);
+            const maxCount = Math.max(1, ...counts.map(item => item[1]));
+            bars.innerHTML = counts.map(item => '<div class="chart-row"><span>' + item[0] + '</span><div class="chart-track"><i class="chart-bar ' + (item[0] === 'DELAYED' ? 'chart-high' : 'chart-low') + '" style="width:' + Math.max(8, item[1] / maxCount * 100) + '%"></i></div><strong>' + item[1] + '</strong></div>').join('');
+        }
+        setCards('location-summary', [
+            ['Registered hubs', locations.length, 'across the Maharashtra network'],
+            ['Cities served', new Set(locations.map(item => item.city)).size, 'with linked cane and mill routes'],
+            ['Active corridors', new Set(shipments.map(item => item.originHub + '|' + item.destinationHub)).size, 'currently used by shipments'],
+            ['Shipments in transit', inTransit, 'moving across these hubs']
+        ]);
+        renderAlertSummary();
+        const data = window.MahaData || {};
+        setCards('analytics-summary', [
+            ['Climate records', (data.ENSO_DATA || []).length, 'ENSO observations'],
+            ['Rainfall records', (data.RAINFALL_DATA || []).length, 'annual state totals'],
+            ['Sugar seasons', (data.SUGAR_DATA || []).length, 'historical production'],
+            ['Cane comparisons', (data.HARVEST_CRUSH_DATA || []).length, 'harvest vs. mill crushing']
+        ]);
+
+    }
+
+    // Disruption and Rerouting Logic
+    function simulateDisruption() {
+        const node = window.AppState.route.find(item => !item.disrupted);
+        if (node) {
+            node.disrupted = true;
+            window.AppState.risk.overallRisk = 'HIGH';
+            window.AppState.risk.message = `Disruption detected at ${node.locationName}. Reroute recommended.`;
+            updateAllViews();
+            window.AppUI.showToast('Corridor Disruption', `Simulated delay/flood event at ${node.locationName}`, 'rose');
+        } else {
+            window.AppUI.showToast('Status', 'All nodes already disrupted. Reset route to clear.', 'amber');
+        }
+    }
+
+    function rerouteNode(nodeId) {
+        const node = window.AppState.route.find(item => item.nodeId === nodeId);
+        if (node) {
+            node.disrupted = true;
+            window.AppUI.showToast('Rerouted', `Consignments bypassing ${node.locationName} via Indapur Alternate Corridor.`, 'emerald');
+            updateAllViews();
+        }
+    }
+
+    function resetRoute() {
+        window.AppState.route.forEach(n => n.disrupted = false);
+        window.AppState.risk.overallRisk = 'MEDIUM';
+        window.AppState.risk.message = 'Primary corridor operates with moderate El Niño rainfall variability.';
+        updateAllViews();
+        window.AppUI.showToast('Route Reset', 'Primary corridor nodes fully restored.', 'emerald');
+    }
+
+    // Tab Navigation Switcher
+    function switchTab(tabId) {
+        window.AppState.activeTab = tabId;
+        document.querySelectorAll('.spa-view').forEach(view => view.classList.remove('active'));
+        document.querySelectorAll('#app-nav .nav-link').forEach(link => {
+            link.classList.toggle('active', link.dataset.target === tabId);
+        });
+
+        const targetView = document.getElementById('view-' + tabId);
+        if (targetView) targetView.classList.add('active');
+
+        const titleMap = {
+            dashboard: 'Network overview',
+            route: 'Route tracker (DSA)',
+            shipments: 'Shipments register',
+            farmer: 'Farmer workspace',
+            logistics: 'Logistics & Transport',
+            mill: 'Sugar mill workspace',
+            analytics: 'Macro Climate & Production Analytics',
+            locations: 'Locations register',
+            alerts: 'Risk alerts'
+        };
+        const titleEl = document.getElementById('topbar-page-title');
+        if (titleEl) titleEl.textContent = titleMap[tabId] || 'MahaCane Tracker';
+
+        // Lazy initialize views
+        if (tabId === 'farmer' && window.FarmerPortal) {
+            const root = document.getElementById('farmer-portal-root');
+            if (root) window.FarmerPortal.render(root);
+        } else if (tabId === 'logistics' && window.LogisticsPortal) {
+            const root = document.getElementById('logistics-portal-root');
+            if (root) window.LogisticsPortal.render(root);
+        } else if (tabId === 'mill') {
+            const root = document.getElementById('mill-portal-root');
+            if (root && !root.innerHTML.trim()) {
+                // Clone mill template into root
+                renderMillPortalInTab(root);
+            }
+        } else if (tabId === 'analytics') {
+            renderAnalyticsInTab();
+        }
+    }
+
+    // Modal controls
+    function showNewShipmentModal() {
+        const modal = document.getElementById('new-shipment-modal');
+        if (modal) modal.classList.remove('hidden');
+    }
+
+    function hideNewShipmentModal() {
+        const modal = document.getElementById('new-shipment-modal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    function handleCreateShipmentSubmit(e) {
+        if (e) e.preventDefault();
+        const id = document.getElementById('modal-shipment-id').value;
+        const qty = parseFloat(document.getElementById('modal-shipment-qty').value) || 100;
+        const origin = document.getElementById('modal-shipment-origin').value;
+        const dest = document.getElementById('modal-shipment-dest').value;
+        const risk = document.getElementById('modal-shipment-risk').value;
+        const status = document.getElementById('modal-shipment-status').value;
+
+        window.AppState.shipments.unshift({
+            shipmentId: id || ('SHP-MH-' + Math.floor(1000 + Math.random() * 9000)),
+            originHub: origin,
+            destinationHub: dest,
+            quantityTonnes: qty,
+            harvestDate: new Date().toISOString().slice(0, 10),
+            elNinoRiskLevel: risk,
+            currentStatus: status
+        });
+
+        hideNewShipmentModal();
+        updateAllViews();
+        window.AppUI.showToast('Shipment Created', `Registered ${id} (${qty} t) to ${dest}`, 'emerald');
+    }
+
+    function handleGlobalSearch(query) {
+        if (!query) {
+            renderShipmentsTables();
+            return;
+        }
+        const q = query.toLowerCase();
+        const filtered = window.AppState.shipments.filter(s =>
+            s.shipmentId.toLowerCase().includes(q) ||
+            s.originHub.toLowerCase().includes(q) ||
+            s.destinationHub.toLowerCase().includes(q) ||
+            s.currentStatus.toLowerCase().includes(q)
+        );
+        const rows = filtered.map(item =>
+            row([
+                `<span class="mono">${escapeHtml(item.shipmentId)}</span>`,
+                escapeHtml(item.originHub),
+                escapeHtml(item.destinationHub),
+                `${escapeHtml(item.quantityTonnes)} t`,
+                shipmentBadge(item.elNinoRiskLevel),
+                shipmentBadge(item.currentStatus)
+            ])
+        );
+        const container = document.getElementById('full-shipments-table');
+        if (container) {
+            container.innerHTML = rows.length
+                ? `<table class="table table-zebra w-full"><thead><tr><th>Shipment</th><th>Origin</th><th>Destination</th><th>Tonnes</th><th>Risk</th><th>Status</th></tr></thead><tbody>${rows.join('')}</tbody></table>`
+                : '<div class="empty-state">No matching consignments found.</div>';
+        }
+    }
+
+    function renderMillPortalInTab(root) {
+        root.innerHTML =
+            '<div class="analytics-tabs mb-6" role="tablist">' +
+            '    <button class="tab analytics-tab" id="tab-wb-btn" onclick="toggleMillTab(\'wb\')">1. Gate Weighbridge &amp; Lab FRP Settlement</button>' +
+            '    <button class="tab analytics-tab" id="tab-ledger-btn" onclick="toggleMillTab(\'ledger\')">2. Mill Operations Ledger</button>' +
+            '</div>' +
+            '<div id="mill-tab-wb">' +
+            '    <div class="card bg-base-100 border border-base-300 card-body">' +
+            '        <div class="section-heading">' +
+            '            <div><div class="eyebrow">Gate Reception &amp; Batch Pricing Engine</div><h2>Weighbridge Telemetry &amp; Automated FRP Calculator</h2></div>' +
+            '            <span class="badge badge-success" id="offline-frp-badge">Statutory FRP parameters loading…</span>' +
+            '        </div>' +
+            '        <div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;">' +
+            '            <span style="font-size:12px; color:var(--muted); line-height:2;">Quick-Load Gate Trip:</span>' +
+            '            <button class="btn btn-outline btn-sm" onclick="loadTripIntoWb(\'TRIP-MH-901\', \'Rajendra Patil\', 57.5, 9.5, 12.4, 18.2, 85, 2.5)">TRIP-901: Rajendra (48.0 MT)</button>' +
+            '            <button class="btn btn-outline btn-sm" onclick="loadTripIntoWb(\'TRIP-MH-902\', \'Anandrao Shinde\', 45.0, 9.5, 11.8, 17.5, 120, 3.2)">TRIP-902: Anandrao (35.5 MT)</button>' +
+            '        </div>' +
+            '        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">' +
+            '            <form onsubmit="handleWbSubmit(event)">' +
+            '                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">' +
+            '                    <label>Farmer Name<input id="wb-farmer" value="Rajendra Dattatray Patil" oninput="recalcWb()"></label>' +
+            '                    <label>Cane Variety<input id="wb-variety" value="Co 86032"></label>' +
+            '                    <label>Gross Wt (MT)<input id="wb-gross" type="number" step="0.1" value="57.5" oninput="recalcWb()"></label>' +
+            '                    <label>Tare Wt (MT)<input id="wb-tare" type="number" step="0.1" value="9.5" oninput="recalcWb()"></label>' +
+            '                    <label>Pol % (Sucrose)<input id="wb-pol" type="number" step="0.1" value="12.4" oninput="recalcWb()"></label>' +
+            '                    <label>Brix % (Solids)<input id="wb-brix" type="number" step="0.1" value="18.2" oninput="recalcWb()"></label>' +
+            '                    <label>Dextran (ppm)<input id="wb-dextran" type="number" value="85" oninput="recalcWb()"></label>' +
+            '                    <label>Trash %<input id="wb-trash" type="number" step="0.1" value="2.5" oninput="recalcWb()"></label>' +
+            '                </div>' +
+            '                <button class="btn btn-sm btn-primary" type="submit" style="width:100%;">Record Quality &amp; Issue FRP Payout</button>' +
+            '            </form>' +
+            '            <div class="card bg-base-100 border border-base-300 card-body">' +
+            '                <div class="eyebrow">VSI CCS &amp; FRP Settlement</div>' +
+            '                <div style="margin:16px 0; display:grid; gap:8px; font-size:13px;">' +
+            '                    <div style="display:flex; justify-content:space-between;"><span>Net Cane Weight:</span><strong class="mono" id="wb-res-net">48.00 MT</strong></div>' +
+            '                    <div style="display:flex; justify-content:space-between;"><span>Commercial Cane Sugar (CCS %):</span><strong class="mono text-primary" id="wb-res-ccs">11.36%</strong></div>' +
+            '                    <div style="display:flex; justify-content:space-between;"><span>Recovery Variance:</span><strong class="mono text-primary" id="wb-res-var">+1.11%</strong></div>' +
+            '                    <div style="display:flex; justify-content:space-between;"><span>Recovery adjustment:</span><strong class="mono" id="wb-res-prem">—</strong></div>' +
+            '                    <div style="display:flex; justify-content:space-between;"><span>Mill quality adjustment, not statutory:</span><strong class="mono" id="wb-res-quality">—</strong></div>' +
+            '                    <div class="border-t border-base-300 pt-2" style="display:flex; justify-content:space-between;"><strong>Settled FRP Rate:</strong><strong class="mono text-primary" id="wb-res-rate" style="font-size:16px;">—</strong></div>' +
+            '                </div>' +
+            '                <div class="bg-base-200 border border-base-300 rounded-box p-4 text-center">' +
+            '                    <div class="eyebrow">Total Farmer Net Payout</div>' +
+            '                    <strong style="font-size:26px; display:block; margin-top:4px;" class="mono text-base-content" id="wb-res-total">₹1,80,869</strong>' +
+            '                    <small style="color:var(--muted);">Automated NEFT payment generated</small>' +
+            '                </div>' +
+            '            </div>' +
+            '        </div>' +
+            '    </div>' +
+            '</div>' +
+            '<div id="mill-tab-ledger" style="display:none;">' +
+            '    <section class="card bg-base-100 border border-base-300 card-body table-panel">' +
+            '        <div class="section-heading"><div><div class="eyebrow">Ledger</div><h2>Crushing &amp; Reception Operations</h2></div></div>' +
+            '        <table class="table table-zebra w-full"><thead><tr><th>Batch</th><th>Farmer</th><th>Net MT</th><th>CCS %</th><th>FRP Rate</th><th>Payout</th><th>Status</th></tr></thead>' +
+            '        <tbody id="wb-ledger-body">' +
+            '            <tr><td>BATCH-901</td><td>Rajendra Patil</td><td>48.00 MT</td><td>11.36%</td><td>₹3,768.10</td><td>₹1,80,869</td><td><span class="badge badge-success">PAID</span></td></tr>' +
+            '            <tr><td>BATCH-902</td><td>Anandrao Shinde</td><td>35.50 MT</td><td>10.95%</td><td>₹3,631.00</td><td>₹1,28,901</td><td><span class="badge badge-success">PAID</span></td></tr>' +
+            '        </tbody></table>' +
+            '    </section>' +
+            '</div>';
+        recalcWb();
+    }
+
+    function toggleMillTab(tab) {
+        document.getElementById('mill-tab-wb').style.display = tab === 'wb' ? 'block' : 'none';
+        document.getElementById('mill-tab-ledger').style.display = tab === 'ledger' ? 'block' : 'none';
+        document.getElementById('tab-wb-btn').classList.toggle('tab-active', tab === 'wb');
+        document.getElementById('tab-ledger-btn').classList.toggle('tab-active', tab === 'ledger');
+    }
+
+    function loadTripIntoWb(id, name, gross, tare, pol, brix, dextran, trash) {
+        document.getElementById('wb-farmer').value = name;
+        document.getElementById('wb-gross').value = gross;
+        document.getElementById('wb-tare').value = tare;
+        document.getElementById('wb-pol').value = pol;
+        document.getElementById('wb-brix').value = brix;
+        document.getElementById('wb-dextran').value = dextran;
+        document.getElementById('wb-trash').value = trash;
+        recalcWb();
+        window.AppUI.showToast('Loaded Trip', `Loaded ${name} onto weighbridge.`, 'emerald');
+    }
+
+    function recalcWb() {
+        const gross = parseFloat(document.getElementById('wb-gross')?.value) || 50;
+        const tare = parseFloat(document.getElementById('wb-tare')?.value) || 10;
+        const pol = parseFloat(document.getElementById('wb-pol')?.value) || 12.4;
+        const brix = parseFloat(document.getElementById('wb-brix')?.value) || 18.2;
+        const trash = parseFloat(document.getElementById('wb-trash')?.value) || 2.0;
+
+        const net = Math.max(0, gross - tare);
+        // VSI CCS Formula: CCS % = (Pol % * 1.022) - (Brix % * 0.292)
+        const ccs = Math.max(0, (pol * 1.022) - (brix * 0.292));
+        const season = window.AppStore.getSeasonParameters();
+        const basePerMt = Number(season.frpPerMt);
+        const variance = ccs - Number(season.baseRecoveryPct);
+        const statutoryPerMt = ccs < Number(season.minRecoveryPct) ? Number(season.floorFrpPerMt) :
+            Math.max(Number(season.floorFrpPerMt), basePerMt + (variance / 0.1) * Number(season.premiumPerTenthPctPerMt));
+        const premium = statutoryPerMt - basePerMt;
+        const trashDeduction = trash > 2.0 ? (trash - 2.0) * 34.0 : 0;
+        const rate = Math.max(Number(season.floorFrpPerMt), Math.round(statutoryPerMt - trashDeduction));
+        const total = Math.round(net * rate);
+
+        if (document.getElementById('wb-res-net')) document.getElementById('wb-res-net').textContent = net.toFixed(2) + ' MT';
+        if (document.getElementById('wb-res-ccs')) document.getElementById('wb-res-ccs').textContent = ccs.toFixed(2) + '%';
+        if (document.getElementById('wb-res-var')) document.getElementById('wb-res-var').textContent = (variance >= 0 ? '+' : '') + variance.toFixed(2) + '%';
+        if (document.getElementById('wb-res-prem')) document.getElementById('wb-res-prem').textContent = (premium >= 0 ? '+' : '') + '₹' + premium.toFixed(2) + ' / MT';
+        if (document.getElementById('wb-res-quality')) document.getElementById('wb-res-quality').textContent = '-₹' + trashDeduction.toFixed(2) + ' / MT';
+        const label = document.getElementById('offline-frp-badge');
+        if (label) label.textContent = 'Statutory base FRP: ₹' + basePerMt.toLocaleString('en-IN') + '/MT at ' + season.baseRecoveryPct + '% recovery (season ' + season.seasonLabel + ', ' + season.source + ')';
+        if (document.getElementById('wb-res-rate')) document.getElementById('wb-res-rate').textContent = '₹' + rate.toLocaleString('en-IN') + ' / MT · ' + season.seasonLabel + ' · ' + season.source;
+        if (document.getElementById('wb-res-total')) document.getElementById('wb-res-total').textContent = '₹' + total.toLocaleString('en-IN');
+    }
+
+    function handleWbSubmit(e) {
+        if (e) e.preventDefault();
+        const farmer = document.getElementById('wb-farmer').value;
+        const net = document.getElementById('wb-res-net').textContent;
+        const ccs = document.getElementById('wb-res-ccs').textContent;
+        const rate = document.getElementById('wb-res-rate').textContent;
+        const total = document.getElementById('wb-res-total').textContent;
+
+        const tbody = document.getElementById('wb-ledger-body');
+        if (tbody) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>BATCH-${Math.floor(904 + Math.random() * 50)}</td><td>${escapeHtml(farmer)}</td><td>${net}</td><td>${ccs}</td><td>${rate}</td><td>${total}</td><td><span class="badge badge-success">PAID</span></td>`;
+            tbody.prepend(tr);
+        }
+        window.AppUI.showToast('Batch Settled', `Processed ${farmer} FRP payment: ${total}`, 'emerald');
+    }
+
+    // Render Macro Analytics Charts & Tables
+    let analyticsChartsInitialized = false;
+    let spaAnalyticsCharts = [];
+    function renderAnalyticsInTab() {
+        const container = document.getElementById('analytics-sections-container');
+        if (!container) return;
+
+        const data = window.MahaData || {};
+        if (!analyticsChartsInitialized) container.innerHTML =
+            '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">' +
+            '    <section class="card bg-base-100 border border-base-300 card-body"><div class="section-heading"><div><div class="eyebrow">Climate · °C</div><h2>ENSO Pacific anomalies (ONI)</h2></div></div><div class="chart-canvas-wrap" style="height:220px;"><canvas id="spa-canvas-enso"></canvas></div></section>' +
+            '    <section class="card bg-base-100 border border-base-300 card-body"><div class="section-heading"><div><div class="eyebrow">Rainfall · mm</div><h2>Annual Maharashtra rainfall</h2></div></div><div class="chart-canvas-wrap" style="height:220px;"><canvas id="spa-canvas-rain"></canvas></div></section>' +
+            '    <section class="card bg-base-100 border border-base-300 card-body"><div class="section-heading"><div><div class="eyebrow">Sugar · Lakh MT</div><h2>Historical sugar production</h2></div></div><div class="chart-canvas-wrap" style="height:220px;"><canvas id="spa-canvas-sugar"></canvas></div></section>' +
+            '    <section class="card bg-base-100 border border-base-300 card-body"><div class="section-heading"><div><div class="eyebrow">Ethanol · Crore litres</div><h2>Ethanol production</h2></div></div><div class="chart-canvas-wrap" style="height:220px;"><canvas id="spa-canvas-ethanol"></canvas></div></section>' +
+            '</div>' +
+            '<section class="card bg-base-100 border border-base-300 card-body" style="margin-top:16px;"><div class="section-heading"><div><div class="eyebrow">Cane · Million MT</div><h2>Sugarcane harvest vs. mill crushing</h2></div></div><div class="chart-canvas-wrap" style="height:280px;"><canvas id="spa-canvas-harvest"></canvas></div></section>';
+
+        analyticsChartsInitialized = true;
+
+        if (window.Chart && data.ENSO_ANOMALIES) {
+            spaAnalyticsCharts.forEach(chart => chart.destroy());
+            spaAnalyticsCharts = [];
+            const colors = {
+                primary: getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(),
+                accent: getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim(),
+                info: getComputedStyle(document.documentElement).getPropertyValue('--color-info').trim()
+            };
+            spaAnalyticsCharts.push(new Chart(document.getElementById('spa-canvas-enso'), {
+                type: 'bar',
+                data: {
+                    labels: data.ENSO_ANOMALIES.map(d => d.year),
+                    datasets: [{
+                        label: 'ONI Peak (°C)',
+                        data: data.ENSO_ANOMALIES.map(d => d.oniPeak),
+                        backgroundColor: data.ENSO_ANOMALIES.map(d => d.oniPeak > 0 ? colors.accent : colors.primary)
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            }));
+
+            spaAnalyticsCharts.push(new Chart(document.getElementById('spa-canvas-rain'), {
+                type: 'line',
+                data: {
+                    labels: data.RAINFALL_DATA.map(d => d.year),
+                    datasets: [{
+                        label: 'Rainfall (mm)',
+                        data: data.RAINFALL_DATA.map(d => d.rainfallMm),
+                        borderColor: colors.primary,
+                        tension: 0.2
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            }));
+
+            spaAnalyticsCharts.push(new Chart(document.getElementById('spa-canvas-sugar'), {
+                type: 'bar',
+                data: {
+                    labels: data.SUGAR_PRODUCTION.map(d => d.season),
+                    datasets: [{
+                        label: 'Sugar (Lakh MT)',
+                        data: data.SUGAR_PRODUCTION.map(d => d.productionLakhMt),
+                        backgroundColor: colors.info
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            }));
+
+            spaAnalyticsCharts.push(new Chart(document.getElementById('spa-canvas-ethanol'), {
+                type: 'bar',
+                data: {
+                    labels: data.ETHANOL_PRODUCTION.map(d => d.season),
+                    datasets: [{
+                        label: 'Ethanol (Cr Litres)',
+                        data: data.ETHANOL_PRODUCTION.map(d => d.productionCrLitres),
+                        backgroundColor: colors.accent
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            }));
+
+            spaAnalyticsCharts.push(new Chart(document.getElementById('spa-canvas-harvest'), {
+                type: 'bar',
+                data: {
+                    labels: data.HARVEST_VS_CRUSHING.map(d => d.season),
+                    datasets: [
+                        { label: 'Harvested (MMT)', data: data.HARVEST_VS_CRUSHING.map(d => d.harvestedMmt), backgroundColor: colors.primary },
+                        { label: 'Crushed (MMT)', data: data.HARVEST_VS_CRUSHING.map(d => d.crushedMmt), backgroundColor: colors.accent }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            }));
+        }
+    }
+
+    document.addEventListener('themechange', () => {
+        if (analyticsChartsInitialized) renderAnalyticsInTab();
+    });
+
+    function filterAnalyticsTables(q) {
+        // Simple search feedback
+        if (q && q.length > 1) {
+            window.AppUI.showToast('Analytics Filter', `Filtering records matching "${q}"`, 'emerald');
+        }
+    }
+
+    // Refresh all rendered elements across tabs
+    function updateAllViews() {
+        const metric = (name, value) => document.querySelectorAll(`[data-metric="${name}"]`).forEach(t => t.textContent = value);
+        metric('shipments', window.AppState.shipments.length);
+        metric('route', window.AppState.route.length);
+        metric('locations', window.AppState.locations.length);
+        const riskSummary = networkRiskSummary();
+        metric('risk', riskSummary.level);
+        document.querySelectorAll('[data-metric="risk"]').forEach(t => { t.classList.remove('text-error','text-warning','text-success','text-base-content'); t.classList.add(riskSummary.level === 'HIGH' ? 'text-error' : riskSummary.level === 'MEDIUM' ? 'text-warning' : riskSummary.level === 'LOW' ? 'text-success' : 'text-base-content'); });
+        document.querySelectorAll('[data-risk-note]').forEach(t => t.textContent = riskSummary.message);
+        document.querySelectorAll('[data-sync]').forEach(t => t.textContent = `SYNC ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
+
+        const isDisrupted = window.AppState.route.some(n => n.disrupted);
+        const statusText = isDisrupted
+            ? 'Route issue reported. Review affected shipments and coordinate an alternate route.'
+            : 'Main route is operating normally.';
+
+        const dashStatus = document.getElementById('dashboard-route-status');
+        if (dashStatus) dashStatus.textContent = statusText;
+
+        const fullStatus = document.getElementById('full-route-status');
+        if (fullStatus) fullStatus.textContent = statusText;
+
+        const routeRiskSummary = document.getElementById('full-risk-summary');
+        if (routeRiskSummary) routeRiskSummary.innerHTML = `<div>${shipmentBadge(riskSummary.level)}</div><p>${escapeHtml(riskSummary.message)}</p>`;
+
+        renderRouteMarkup('dashboard-route-track', false);
+        renderRouteMarkup('full-route-track', true);
+        renderRouteMarkup('locations-route-track', false);
+        renderShipmentsTables();
+        renderLocationsTable();
+        renderOperationalSummaries();
+        renderRiskChart();
+        renderVolumeChart();
+        renderSignalsAndAlerts();
+    }
+
+    document.querySelectorAll('[data-menu]').forEach(button => {
+        button.addEventListener('click', () => {
+            const sidebar = document.getElementById('sidebar');
+            const isOpen = sidebar.classList.toggle('open');
+            button.setAttribute('aria-expanded', String(isOpen));
+        });
+    });
+
+    // Sidebar navigation click handler
+    document.querySelectorAll('#app-nav .nav-link').forEach(link => {
+        link.addEventListener('click', () => {
+            const target = link.dataset.target;
+            if (target) switchTab(target);
+            if (window.innerWidth <= 1023) {
+                document.getElementById('sidebar').classList.remove('open');
+                document.querySelector('[data-menu]')?.setAttribute('aria-expanded', 'false');
+            }
+        });
+    });
+
+    // Initialize application on DOM ready
+    document.addEventListener('DOMContentLoaded', function () {
+        const dateEl = document.querySelector('[data-date]');
+        if (dateEl) {
+            dateEl.textContent = new Date().toLocaleDateString('en-IN', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+        updateAllViews();
+        window.lucide?.createIcons();
+    });
+</script>
+</body>
+</html>

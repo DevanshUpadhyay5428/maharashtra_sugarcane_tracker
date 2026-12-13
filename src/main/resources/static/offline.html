@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <meta name="darkreader-lock">
+    <meta name="theme-color" content="#123f2e">
+    <title>Offline | MahaCane Tracker</title>
+    <link rel="icon" type="image/svg+xml" href="/images/mahacane-icon.svg?v=favicon-2">
+    <script src="/js/theme.js?v=light-theme-fix-1"></script>
+    <link rel="stylesheet" href="/css/app.css?v=light-theme-fix-1">
+    <link rel="stylesheet" href="/css/navbar-original.css?v=responsive-layout-1">
+    <style>
+        .offline-card { padding: 1.5rem; border: 1px solid var(--color-base-300); background: var(--color-base-100); display: grid; gap: 1rem; }
+        .offline-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+        .offline-btn { display: inline-flex; align-items: center; justify-content: center; padding: .6rem 1rem; border: 1px solid var(--color-primary); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; background: var(--color-primary); color: var(--color-primary-content); }
+        .offline-btn.secondary { background: transparent; color: var(--color-base-content); border-color: var(--color-base-300); }
+    </style>
+</head>
+<body class="public-page">
+<header class="public-header">
+    <a class="brand public-brand" href="/"><span class="brand-mark"><img src="/images/mahacane-icon.svg?v=favicon-2" alt="MahaCane Tracker" class="brand-mark-img"></span><span><strong>MahaCane Tracker</strong><small>MAHARASHTRA REGION</small></span></a>
+</header>
+<main class="public-main">
+    <section class="offline-card">
+        <div class="eyebrow">Connection unavailable</div>
+        <h1 style="margin:0;">You are currently offline</h1>
+        <p class="form-help" style="margin:0;">MahaCane Tracker could not reach the live server. Check your mobile data or Wi-Fi connection and try again.</p>
+        <div class="offline-actions">
+            <button type="button" class="offline-btn" onclick="window.location.reload()">Try again</button>
+            <a class="offline-btn secondary" href="/">Back to home</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

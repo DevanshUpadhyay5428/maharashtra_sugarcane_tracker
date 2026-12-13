@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/common :: head('Risk alerts')}"></head>
+
+<body data-page="alerts" class="bg-base-200 text-base-content">
+    <div class="app-shell">
+        <aside th:replace="~{fragments/common :: sidebar('alerts')}"></aside>
+        <main class="app-main">
+            <header th:replace="~{fragments/common :: topbar('Risk alerts')}"></header>
+            <div class="page-content">
+                <div class="page-intro">
+                    <div>
+                        <div class="eyebrow">Current &amp; Upcoming Trips</div>
+                        <p>Route weather risk alerts for your active and scheduled shipments.</p>
+                    </div>
+                </div>
+                <div data-alerts></div>
+            </div>
+        </main>
+    </div>
+    <div th:replace="~{fragments/common :: scripts}"></div>
+</body>
+
+</html>

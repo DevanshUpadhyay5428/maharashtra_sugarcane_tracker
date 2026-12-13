@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/common :: head('Overview')}"></head>
+<body data-page="dashboard" class="bg-base-200 text-base-content">
+<div class="app-shell">
+    <aside th:replace="~{fragments/common :: sidebar('dashboard')}"></aside>
+    <main class="app-main">
+        <header th:replace="~{fragments/common :: topbar('Overview')}"></header>
+        <div class="page-content">
+            <section class="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-6" aria-label="Your profile">
+                <article class="card bg-base-100 text-base-content border border-base-300 card-body xl:col-span-2">
+                    <div class="flex flex-wrap items-center gap-4">
+                        <div class="flex flex-col items-center gap-1.5 shrink-0">
+                            <label for="profile-avatar-input" class="cursor-pointer block" title="Upload profile photo" aria-label="Upload profile photo">
+                                <div th:if="${profile.hasAvatar}" class="avatar">
+                                    <div class="w-16 h-16 bg-primary text-primary-content overflow-hidden">
+                                        <img th:src="@{/dashboard/profile/avatar}" alt="Profile photo" class="w-16 h-16 object-cover">
+                                    </div>
+                                </div>
+                                <div th:unless="${profile.hasAvatar}" class="avatar placeholder">
+                                    <div class="bg-primary text-primary-content w-16 h-16 flex items-center justify-center">
+                                        <span class="text-xl font-bold" th:text="${profile.initials}">PS</span>
+                                    </div>
+                                </div>
+                            </label>
+                            <input type="file" id="profile-avatar-input" name="avatar" accept="image/png,image/jpeg,image/webp" class="sr-only">
+                            <div class="flex items-center gap-2">
+                                <label for="profile-avatar-input" class="btn btn-outline btn-xs cursor-pointer" th:text="${profile.hasAvatar} ? 'Change photo' : 'Upload photo'">Upload photo</label>
+                                <form th:if="${profile.hasAvatar}" method="post" th:action="@{/dashboard/profile/avatar/remove}">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                    <button type="submit" class="btn btn-ghost btn-xs text-error">Remove</button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="eyebrow">Signed-in profile</div>
+                            <h2 class="text-2xl font-bold" th:text="${profile.displayName}">Account name</h2>
+                            <p class="break-all" th:text="${profile.email}">account@example.com</p>
+                            <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                                <span class="opacity-70">Mobile no.:</span>
+                                <span class="font-medium" th:text="${profile.mobileNumber != null and !#strings.isEmpty(profile.mobileNumber)} ? ${profile.mobileNumber} : 'Not added'">Not added</span>
+                                <button type="button" class="btn btn-outline btn-xs" data-toggle-mobile-form th:text="${profile.mobileNumber != null and !#strings.isEmpty(profile.mobileNumber)} ? 'Edit' : 'Add mobile no.'">Add mobile no.</button>
+                            </div>
+                            <form method="post" th:action="@{/dashboard/profile/mobile}" class="mt-2 flex flex-wrap items-center gap-2" data-mobile-form th:hidden="${mobileError == null}">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <input type="tel" name="mobileNumber" class="input input-bordered input-sm w-48" placeholder="+91 98765 43210" maxlength="20" th:value="${mobileInput != null ? mobileInput : profile.mobileNumber}" aria-label="Mobile number" required>
+                                <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                                <button type="button" class="btn btn-ghost btn-sm" data-cancel-mobile-form>Cancel</button>
+                            </form>
+                            <p th:if="${mobileError}" class="text-error text-xs mt-1" role="alert" th:text="${mobileError}"></p>
+                            <p th:if="${avatarError}" class="text-error text-xs mt-1" role="alert" th:text="${avatarError}"></p>
+                            <p th:if="${profileMessage}" class="text-success text-xs mt-1" role="status" th:text="${profileMessage}"></p>
+                            <p class="text-error text-xs mt-1" role="alert" data-avatar-error hidden></p>
+                        </div>
+                        <span class="badge" th:classappend="${profile.roleLabel == 'Farmer'} ? ' badge-success' : (${profile.roleLabel == 'Transporter / Logistics'} ? ' badge-info' : ' badge-warning')" th:text="${profile.roleLabel}">Farmer</span>
+                        <form method="post" th:action="@{/logout}"><button class="btn btn-outline btn-sm" type="submit">Sign out</button></form>
+                    </div>
+                </article>
+                <article class="card bg-base-100 text-base-content border border-base-300 card-body">
+                    <div class="eyebrow">Account details</div><h2 class="text-lg font-semibold">Your information</h2>
+                    <dl class="grid gap-3">
+                        <div th:each="detail : ${profile.details}" class="border-b border-base-300 pb-2">
+                            <dt class="text-sm opacity-70" th:text="${detail.label}">Profile field</dt>
+                            <dd class="font-medium break-words flex items-center justify-between gap-2">
+                                <span th:classappend="${detail.label == 'Farmer ID'} ? 'font-mono-num font-bold text-primary' : ''" th:text="${detail.value}">Not provided yet</span>
+                                <button th:if="${detail.label == 'Farmer ID' and detail.value != 'Not provided yet'}" type="button" class="btn btn-outline btn-xs shrink-0" data-copy-farmer-id th:data-farmer-id="${detail.value}">Copy ID</button>
+                            </dd>
+                        </div>
+                    </dl>
+                </article>
+            </section>
+
+            <section sec:authorize="hasRole('FARMER')" class="card bg-base-100 text-base-content border border-primary/40 card-body mb-6" aria-label="Confirmed mill payouts">
+                <div class="section-heading compact">
+                    <div>
+                        <div class="eyebrow">Sugar mill settlement</div>
+                        <h2 class="text-lg font-semibold">Confirmed Mill Payouts</h2>
+                    </div>
+                    <a href="/portal/farmer" class="btn btn-outline btn-xs">Open Farmer portal</a>
+                </div>
+                <div id="dashboard-confirmed-payouts">
+                    <p th:if="${#lists.isEmpty(confirmedPayouts)}" class="text-sm text-base-content/75">No confirmed mill payouts yet. Share your Farmer ID above with the sugar mill at weighbridge reception.</p>
+                    <div th:unless="${#lists.isEmpty(confirmedPayouts)}" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div th:each="payout : ${confirmedPayouts}" class="p-3.5 rounded-xl bg-base-200 border border-base-300 flex flex-wrap items-center justify-between gap-3">
+                            <div class="text-xs space-y-0.5">
+                                <div class="font-mono-num font-bold text-base-content" th:text="${payout.batchId} + (${payout.tripId != null} ? ' · ' + ${payout.tripId} : '')">WB-123</div>
+                                <div class="text-base-content/80">Farmer ID: <strong class="font-mono-num" th:text="${payout.farmerId}">ID</strong> · Net Wt: <strong class="font-mono-num" th:text="${#numbers.formatDecimal(payout.netPayableMt, 1, 2)} + ' MT'">0.00 MT</strong></div>
+                                <div class="text-base-content/75">Rate: <span class="font-mono-num" th:text="'₹' + ${#numbers.formatDecimal(payout.finalRatePerMt, 1, 'COMMA', 2, 'POINT')} + '/MT'">₹0.00/MT</span></div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[11px] uppercase tracking-wider text-base-content/75 block">Confirmed Payout</span>
+                                <strong class="text-xl font-extrabold font-mono-num text-primary" th:text="'₹' + ${#numbers.formatDecimal(payout.totalPayableInr, 1, 'COMMA', 2, 'POINT')}">₹0.00</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card bg-base-100 text-base-content border border-base-300 card-body mb-6">
+                <div class="section-heading"><div><div class="eyebrow">Your workspace</div><h2>Quick links</h2></div></div>
+                <div sec:authorize="hasRole('FARMER')" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <a class="btn btn-outline justify-start" href="/portal/farmer">Farmer portal</a><a class="btn btn-outline justify-start" href="/shipments">Shipments</a><a class="btn btn-outline justify-start" href="/analytics">State analytics</a>
+                </div>
+                <div sec:authorize="hasRole('LOGISTICS')" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <a class="btn btn-outline justify-start" href="/portal/logistics">Logistics portal</a><a class="btn btn-outline justify-start" href="/shipments">Shipments</a><a class="btn btn-outline justify-start" href="/analytics">State analytics</a>
+                </div>
+                <div sec:authorize="hasRole('MILL')" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
+                    <a class="btn btn-outline justify-start" href="/portal/mill">Sugar mill portal</a><a class="btn btn-outline justify-start" href="/locations">Locations</a><a class="btn btn-outline justify-start" href="/alerts">Risk alerts</a><a class="btn btn-outline justify-start" href="/shipments">Shipments</a><a class="btn btn-outline justify-start" href="/analytics">State analytics</a>
+                </div>
+            </section>
+
+            <section aria-labelledby="network-snapshot-heading">
+                <div class="page-intro"><div><div class="eyebrow">Network snapshot</div><h2 id="network-snapshot-heading" class="text-2xl font-bold">Current operations</h2><p th:text="|Welcome back, ${profile.displayName}. Here is the current supply-chain overview.|">Welcome back. Here is the current supply-chain overview.</p></div><span class="mono" data-sync></span></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 w-full mb-6"><article class="stat bg-base-100 text-base-content border border-base-300"><span class="eyebrow">Shipments</span><strong data-metric="shipments">--</strong><small>active consignments</small></article><article class="stat bg-base-100 text-base-content border border-base-300"><span class="eyebrow">Network risk</span><strong data-metric="risk">--</strong><small data-risk-note>loading summary</small></article><article class="stat bg-base-100 text-base-content border border-base-300"><span class="eyebrow">Route nodes</span><strong data-metric="route">--</strong><small>linked-list waypoints</small></article><article class="stat bg-base-100 text-base-content border border-base-300" sec:authorize="hasRole('MILL')"><span class="eyebrow">Locations</span><strong data-metric="locations">--</strong><small>registered hubs</small></article></div>
+                <div class="grid grid-cols-1 gap-6 mb-6"><section class="card bg-base-100 text-base-content border border-base-300 card-body"><div class="eyebrow">Attention queue</div><div class="section-heading compact"><h3>Risk signals</h3><a href="/alerts">View all</a></div><div data-signals></div></section></div>
+            </section>
+        </div>
+    </main>
+</div>
+<div th:replace="~{fragments/common :: scripts}"></div>
+<script th:src="@{/js/dashboard-profile.js(v='farmer-id-1')}"></script>
+</body>
+</html>

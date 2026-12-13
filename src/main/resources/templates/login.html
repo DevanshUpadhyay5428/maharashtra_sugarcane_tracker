@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Sign in')}"></head>
+<body class="public-page bg-base-200 text-base-content">
+<header class="public-header">
+    <a class="brand public-brand" href="/"><span class="brand-mark"><img th:src="@{/images/mahacane-icon.svg(v='favicon-2')}" alt="MahaCane Tracker" class="brand-mark-img"></span><span><strong>MahaCane Tracker</strong><small>MAHARASHTRA REGION</small></span></a>
+    <div class="header-controls auth-header-controls">
+        <button type="button" class="language-toggle" data-language-toggle aria-label="Switch language">English</button>
+        <div th:replace="~{fragments/common :: themeControl}"></div>
+        <a class="analytics-back-link" href="/" aria-label="Return to landing page" title="Return to landing page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M19 12H6"></path><path d="M12 18l-6-6 6-6"></path></svg></a>
+    </div>
+</header>
+<main class="public-main">
+    <section class="card bg-base-100 text-base-content border border-base-300 card-body auth-card">
+        <div class="eyebrow">Account access</div>
+        <h1>Sign in to your workspace</h1>
+        <p class="form-help">Your account opens the portal assigned to your role.</p>
+        <div th:if="${param.error != null and param.error[0] == 'login'}" class="alert alert-error" role="alert">Incorrect email or password.</div>
+        <div th:if="${param.error != null and param.error[0] == 'google'}" class="alert alert-error" role="alert">Google sign-in failed. Try again or use your email and password.</div>
+        <div th:if="${param.error != null and param.error[0] == 'role'}" class="alert alert-error" role="alert">This account has no recognized portal role. Contact an administrator.</div>
+        <div th:if="${param.error != null and param.error[0] == 'rate_limit'}" class="alert alert-error" role="alert">Too many sign-in or sign-up attempts. Please wait a few minutes and try again.</div>
+        <div th:if="${param.logout}" class="alert alert-success" role="status">You have signed out.</div>
+        <div th:if="${param.registered}" class="alert alert-success" role="status">Account created. Sign in to continue.</div>
+        <form method="post" th:action="@{/login}" class="grid gap-4">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label class="grid gap-1.5 font-semibold">Email
+                <input class="input input-bordered w-full" type="email" name="email" required autocomplete="email">
+            </label>
+            <label class="grid gap-1.5 font-semibold">Password
+                <input class="input input-bordered w-full" type="password" name="password" required autocomplete="current-password">
+            </label>
+            <button class="btn btn-primary" type="submit">Sign in</button>
+        </form>
+        <div th:if="${googleSignInEnabled}" class="grid gap-3">
+            <div class="auth-divider"><span>or</span></div>
+            <a class="btn btn-outline button-google" href="/oauth2/authorization/google">Continue with Google</a>
+        </div>
+        <p th:unless="${googleSignInEnabled}" class="form-help">Google sign-in is not configured.</p>
+        <p class="form-help text-center">New here? <a class="link link-primary font-semibold" href="/signup">Create an account</a></p>
+    </section>
+</main>
+</body>
+</html>

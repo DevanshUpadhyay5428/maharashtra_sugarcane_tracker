@@ -1,0 +1,7 @@
+SEAS   YR  ANOM
+DJF  2024   0.48
+JFM  2024   0.50
+FMA  2024   1.02
+MAM  2024  -0.76
+AMJ  2024  -2.10
+broken 2024 value

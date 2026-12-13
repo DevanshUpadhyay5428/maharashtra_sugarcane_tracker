@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/common :: head('Shipments')}"></head>
+
+<body data-page="shipments" class="bg-base-200 text-base-content">
+    <div class="app-shell">
+        <aside th:replace="~{fragments/common :: sidebar('shipments')}"></aside>
+        <main class="app-main">
+            <header th:replace="~{fragments/common :: topbar('Shipments')}"></header>
+            <div class="page-content">
+                <div id="mill-shipments-root"></div>
+                <div class="page-intro">
+                    <div>
+                        <div class="eyebrow">Operations register</div>
+                        <p>Track every sugarcane consignment across the corridor.</p>
+                    </div><button class="btn btn-sm btn-primary" data-action="show-form">+ Add shipment</button>
+                </div>
+                <section class="card bg-base-100 text-base-content border border-base-300 card-body table-panel">
+                    <div data-table="shipments"></div>
+                </section>
+                <section class="card bg-base-100 text-base-content border border-base-300 card-body form-panel hidden" data-shipment-form>
+                    <form data-create-shipment class="grid gap-4">
+                        <div class="section-heading">
+                            <div>
+                                <div class="eyebrow">Create record</div>
+                                <h2>New shipment</h2>
+                            </div><button type="button" class="btn btn-outline btn-sm" data-action="hide-form">Close</button>
+                        </div>
+                        <div class="form-grid">
+                            <label>Shipment ID
+                                <input class="input input-bordered" required name="shipmentId" placeholder="SHP-MH-0009">
+                            </label>
+                            <label>Quantity (tonnes)
+                                <input class="input input-bordered" required name="quantityTonnes" type="number" placeholder="120">
+                            </label>
+                            <label>Origin hub
+                                <input class="input input-bordered" required name="originHub" placeholder="Pune Hub">
+                            </label>
+                            <label>Destination hub
+                                <input class="input input-bordered" required name="destinationHub" placeholder="Mumbai Port">
+                            </label>
+                            <label>Risk
+                                <select class="select select-bordered" name="elNinoRiskLevel">
+                                    <option>LOW</option>
+                                    <option selected>MEDIUM</option>
+                                    <option>HIGH</option>
+                                </select>
+                            </label>
+                            <label>Status
+                                <select class="select select-bordered" name="currentStatus">
+                                    <option>IN_TRANSIT</option>
+                                    <option>DELIVERED</option>
+                                    <option>DELAYED</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button class="btn btn-primary btn-sm" type="submit">Create shipment</button>
+                            <span class="form-help">Shipment details will appear in the operations register.</span>
+                        </div>
+                        <p class="form-error" data-form-error></p>
+                    </form>
+                </section>
+            </div>
+        </main>
+    </div>
+    <div th:replace="~{fragments/common :: scripts}"></div>
+    <script th:src="@{/js/historical_data.js(v='unavailable-state-1')}"></script>
+    <script th:src="@{/js/store.js}"></script>
+    <script th:src="@{/js/mill_shipments.js}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const root = document.getElementById('mill-shipments-root');
+            if (root && window.MillShipmentsPortal && window.AppStore) {
+                window.MillShipmentsPortal.render(root);
+                window.AppStore.subscribe(function () { window.MillShipmentsPortal.render(root); });
+            }
+        });
+    </script>
+</body>
+
+</html>

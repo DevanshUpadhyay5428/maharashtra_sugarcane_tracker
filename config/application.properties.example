@@ -1,0 +1,2 @@
+openweather.api-key=${OPENWEATHER_API_KEY:}
+openrouteservice.api-key=${OPENROUTESERVICE_API_KEY:}

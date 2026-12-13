@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MahaCane Tracker</string>
+    <string name="shortcut_overview_short">Overview</string>
+    <string name="shortcut_overview_long">Open Overview Dashboard</string>
+    <string name="shortcut_analytics_short">Analytics</string>
+    <string name="shortcut_analytics_long">State Climate &amp; Production Analytics</string>
+    <string name="shortcut_alerts_short">Risk Alerts</string>
+    <string name="shortcut_alerts_long">Weather &amp; Corridor Risk Alerts</string>
+</resources>
