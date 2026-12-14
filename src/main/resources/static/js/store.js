@@ -570,13 +570,13 @@ window.AppStore = (function () {
   }
 
   function renderTripSignals() {
-    const alerts = state.alerts || [];
+    const hazardAlerts = (state.alerts || []).filter(a => Array.isArray(a.hazards) && a.hazards.length > 0);
     const active = state.trips.filter(t => ['awarded', 'harvested', 'in_transit'].includes(String(t.status).toLowerCase()) && t.harvestedAt);
     const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    if (!alerts.length && !active.length) return '';
-    const alertHtml = alerts.map(a => `<li><strong>${escape(a.severity)} · ${escape(a.title)}</strong> — ${escape(a.message)} <span>${escape(a.suggestedAction)}</span></li>`).join('');
+    if (!hazardAlerts.length && !active.length) return '';
+    const alertHtml = hazardAlerts.map(a => a.hazards.map(h => `<li><strong>${escape(a.tripId)} · ${escape(h.title)}</strong> — ${escape(h.message)}</li>`).join('')).join('');
     const clockHtml = active.map(t => `<li><strong>${escape(t.tripId)}</strong> · ${escape(t.hoursSinceHarvest)} h since cut · <span class="badge ${t.urgency === 'CRITICAL' ? 'badge-error' : t.urgency === 'WARN' ? 'badge-warning' : 'badge-success'}">${escape(t.urgency)}</span> <small>${escape(t.assumptionText || `Estimate, based on ${state.pricingPolicy.polLossUnitsPerDay}% loss per 24h`)}</small></li>`).join('');
-    return `<section class="card bg-base-100 text-base-content border border-base-300 card-body mb-4"><h2 class="card-title">Weather and cane freshness</h2><ul>${alertHtml}${clockHtml}</ul>${!alerts.length && !active.length ? '<p class="text-sm text-base-content/70">No active weather or freshness alerts.</p>' : ''}</section>`;
+    return `<section class="card bg-base-100 text-base-content border border-base-300 card-body mb-4"><h2 class="card-title">Weather and cane freshness</h2><ul>${alertHtml}${clockHtml}</ul></section>`;
   }
 
   async function refreshTripRoute(trip) {

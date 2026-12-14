@@ -3,6 +3,8 @@
  * Strictly separated from Farmer -> Mill shipments; uses user-entered addresses only (no dummy data).
  */
 window.MillShipmentsPortal = (function () {
+  let isSubmitting = false;
+  let actionLock = false;
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -28,7 +30,13 @@ window.MillShipmentsPortal = (function () {
 
   async function handleCreate(event) {
     event.preventDefault();
+    if (isSubmitting) return;
+    isSubmitting = true;
     const form = event.target;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const prevText = submitBtn ? submitBtn.textContent : '';
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Posting shipment…'; }
+
     const errorEl = document.getElementById('mill-ship-error');
     if (errorEl) { errorEl.hidden = true; errorEl.textContent = ''; }
 
@@ -51,27 +59,53 @@ window.MillShipmentsPortal = (function () {
       pickupWindow: form.pickupWindow.value.trim()
     };
 
-    const created = await window.AppStore.createMillShipment(payload);
-    if (!created) {
-      if (errorEl) {
-        errorEl.textContent = window.AppStore.getState().apiError || 'Unable to create mill shipment.';
-        errorEl.hidden = false;
+    try {
+      const created = await window.AppStore.createMillShipment(payload);
+      if (!created) {
+        const errMsg = window.AppStore.getState().apiError || 'Unable to create mill shipment.';
+        if (errorEl) { errorEl.textContent = errMsg; errorEl.hidden = false; }
+        if (window.AppUI) window.AppUI.showToast('Submission Failed', errMsg, 'rose');
+        return;
       }
-      return;
+      form.reset();
+      if (window.AppUI) {
+        window.AppUI.showToast('Outbound Shipment Posted (' + created.shipmentTripId + ')', 'Broadcast to Logistics Marketplace.', 'emerald');
+      }
+    } finally {
+      isSubmitting = false;
+      if (submitBtn && document.body.contains(submitBtn)) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = prevText;
+      }
     }
-    form.reset();
   }
 
   async function awardBid(shipmentTripId, bidId) {
-    await window.AppStore.awardMillShipmentBid(shipmentTripId, bidId);
+    if (actionLock) return;
+    actionLock = true;
+    try {
+      const updated = await window.AppStore.awardMillShipmentBid(shipmentTripId, bidId);
+      if (updated && window.AppUI) window.AppUI.showToast('Bid Awarded (' + shipmentTripId + ')', 'Gate pass ' + (updated.gatePassCode || '') + ' generated.', 'emerald');
+      else if (window.AppUI) window.AppUI.showToast('Award Failed', window.AppStore.getState().apiError || 'Unable to award bid.', 'rose');
+    } finally { actionLock = false; }
   }
 
   async function markDelivered(shipmentTripId) {
-    await window.AppStore.deliverMillShipment(shipmentTripId);
+    if (actionLock) return;
+    actionLock = true;
+    try {
+      const updated = await window.AppStore.deliverMillShipment(shipmentTripId);
+      if (updated && window.AppUI) window.AppUI.showToast('Shipment Delivered', shipmentTripId + ' marked as delivered.', 'emerald');
+    } finally { actionLock = false; }
   }
 
   async function cancelShipment(shipmentTripId) {
-    await window.AppStore.cancelMillShipment(shipmentTripId);
+    if (actionLock) return;
+    actionLock = true;
+    try {
+      const res = await window.AppStore.cancelMillShipment(shipmentTripId);
+      if (res && window.AppUI) window.AppUI.showToast('Shipment Cancelled', shipmentTripId + ' has been cancelled.', 'amber');
+    } finally { actionLock = false; }
   }
 
   function render(root) {

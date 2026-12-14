@@ -16,6 +16,8 @@
 
 window.FarmerPortal = (function () {
   let bidSortBy = 'fare_asc'; // 'fare_asc' | 'eta_asc' | 'rating_desc'
+  let isSubmittingTrip = false;
+  let awardingBidId = null;
   function escapeHtml(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
   function handlePresetPlotChange(plotId) {
@@ -139,6 +141,14 @@ window.FarmerPortal = (function () {
 
   async function handleRegisterTripSubmit(event) {
     if (event) event.preventDefault();
+    if (isSubmittingTrip) return;
+    isSubmittingTrip = true;
+
+    const form = event && event.target ? event.target : null;
+    const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
+    const prevBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Submitting…'; }
+
     const plotId = document.getElementById('farmer-plot-preset').value;
     const plotAddress = document.getElementById('farmer-plot-address').value;
     const district = document.getElementById('farmer-plot-district').value;
@@ -151,26 +161,41 @@ window.FarmerPortal = (function () {
     const harvestDate = document.getElementById('farmer-harvest-date').value;
     const harvestWindow = document.getElementById('farmer-harvest-window').value;
 
-    const newTrip = await window.AppStore.addTransportTrip({
-      plotId: plotId,
-      plotAddress: plotAddress,
-      district: district,
-      plotLat: plotLat,
-      plotLng: plotLng,
-      quantityMt: quantityMt,
-      caneVariety: caneVariety,
-      cropType: cropType,
-      targetMillId: targetMillId,
-      harvestDate: harvestDate,
-      harvestWindow: harvestWindow
-    });
+    try {
+      const newTrip = await window.AppStore.addTransportTrip({
+        plotId: plotId,
+        plotAddress: plotAddress,
+        district: district,
+        plotLat: plotLat,
+        plotLng: plotLng,
+        quantityMt: quantityMt,
+        caneVariety: caneVariety,
+        cropType: cropType,
+        targetMillId: targetMillId,
+        harvestDate: harvestDate,
+        harvestWindow: harvestWindow
+      });
 
-    if (newTrip && window.AppUI) {
-      window.AppUI.showToast(
-        'Trip listed successfully (' + newTrip.tripId + ')',
-        newTrip.quantityMt + ' MT (' + newTrip.quantityQuintals + ' Qtl) broadcast to Maharashtra Logistics Marketplace.',
-        'emerald'
-      );
+      if (newTrip && window.AppUI) {
+        if (form) form.reset();
+        window.AppUI.showToast(
+          'Trip Submitted (' + newTrip.tripId + ')',
+          newTrip.quantityMt + ' MT (' + newTrip.quantityQuintals + ' Qtl) broadcast to Maharashtra Logistics Marketplace.',
+          'emerald'
+        );
+      } else if (window.AppUI) {
+        window.AppUI.showToast(
+          'Trip Not Submitted',
+          window.AppStore.getState().apiError || 'Please check your trip details and try again.',
+          'rose'
+        );
+      }
+    } finally {
+      isSubmittingTrip = false;
+      if (submitBtn && document.body.contains(submitBtn)) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = prevBtnHtml;
+      }
     }
   }
 
@@ -190,14 +215,26 @@ window.FarmerPortal = (function () {
   }
 
   async function handleAwardBid(tripId, bidId) {
-    const winningBid = await window.AppStore.awardTripBid(tripId, bidId);
-    if (winningBid && window.AppUI) {
-      window.AppUI.showToast(
-        'Transport contract awarded!',
-        winningBid.transporterName + ' confirmed at ₹' + winningBid.proposedFareInr.toLocaleString('en-IN') + '. Todchi Parchi generated.',
-        'emerald'
-      );
-      openTodchiParchiModal(tripId);
+    if (awardingBidId === bidId) return;
+    awardingBidId = bidId;
+    try {
+      const winningBid = await window.AppStore.awardTripBid(tripId, bidId);
+      if (winningBid && window.AppUI) {
+        window.AppUI.showToast(
+          'Transport contract awarded!',
+          winningBid.transporterName + ' confirmed at ₹' + winningBid.proposedFareInr.toLocaleString('en-IN') + '. Todchi Parchi generated.',
+          'emerald'
+        );
+        openTodchiParchiModal(tripId);
+      } else if (window.AppUI) {
+        window.AppUI.showToast(
+          'Award Failed',
+          window.AppStore.getState().apiError || 'Unable to accept quote.',
+          'rose'
+        );
+      }
+    } finally {
+      awardingBidId = null;
     }
   }
 

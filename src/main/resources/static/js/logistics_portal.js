@@ -13,6 +13,7 @@
 window.LogisticsPortal = (function () {
   let queueFilter = 'all'; // 'all' | 'open' | 'awarded'
   let channelFilter = 'all'; // 'all' | 'farmer' | 'mill'
+  let isSubmittingBid = false;
   const weatherByPlot = new Map();
   let weatherRefreshTimer;
 
@@ -82,16 +83,29 @@ window.LogisticsPortal = (function () {
     const rateEl = document.getElementById('logistics-bid-rate');
     if (!totalEl || !rateEl || !quantityMt) return;
     if (sourceField === 'rate') {
-      const rate = parseFloat(rateEl.value) || 0;
-      totalEl.value = Math.round(rate * quantityMt);
+      if (rateEl.value === '') { totalEl.value = ''; return; }
+      const rate = parseFloat(rateEl.value);
+      if (Number.isFinite(rate)) totalEl.value = Math.round(rate * quantityMt);
     } else {
-      const total = parseFloat(totalEl.value) || 0;
-      rateEl.value = (total / quantityMt).toFixed(0);
+      if (totalEl.value === '') { rateEl.value = ''; return; }
+      const total = parseFloat(totalEl.value);
+      if (Number.isFinite(total)) rateEl.value = Number((total / quantityMt).toFixed(2));
     }
   }
 
   async function handleBidSubmit(event, tripId, channel) {
     if (event) event.preventDefault();
+    if (isSubmittingBid || !tripId) return;
+    isSubmittingBid = true;
+
+    const form = event && event.target ? event.target : null;
+    const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
+    const prevBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting bid…';
+    }
+
     const totalEl = document.getElementById('logistics-bid-total');
     const etaEl = document.getElementById('logistics-bid-eta');
     const vehTypeEl = document.getElementById('logistics-bid-vehtype');
@@ -103,19 +117,33 @@ window.LogisticsPortal = (function () {
       etaPickupHrs: etaEl ? etaEl.value : 2.0,
       vehicleType: vehTypeEl ? vehTypeEl.value : 'Heavy Cane Truck (25 MT)',
       vehicleRegNo: vehRegEl ? vehRegEl.value : '',
-      notes: notesEl ? notesEl.value : 'Direct highway dispatch.'
+      notes: notesEl ? notesEl.value : ''
     };
 
-    const newBid = channel === 'mill'
-      ? await window.AppStore.submitMillShipmentBid(tripId, payload)
-      : await window.AppStore.submitTransporterBid(tripId, payload);
+    try {
+      const newBid = channel === 'mill'
+        ? await window.AppStore.submitMillShipmentBid(tripId, payload)
+        : await window.AppStore.submitTransporterBid(tripId, payload);
 
-    if (newBid && window.AppUI) {
-      window.AppUI.showToast(
-        'Fare Quote Submitted (' + newBid.bidId + ')',
-        'Quoted ₹' + Number(newBid.proposedFareInr || 0).toLocaleString('en-IN') + ' (₹' + Math.round(newBid.ratePerMtInr || 0) + '/MT) for ' + tripId + '. Synced to ' + (channel === 'mill' ? 'Sugar Mill Shipments.' : 'Farmer Portal.'),
-        'emerald'
-      );
+      if (newBid && window.AppUI) {
+        window.AppUI.showToast(
+          'Bid Submitted (' + newBid.bidId + ')',
+          'Quoted ₹' + Number(newBid.proposedFareInr || 0).toLocaleString('en-IN') + ' (₹' + Math.round(newBid.ratePerMtInr || 0) + '/MT) for ' + tripId + '.',
+          'emerald'
+        );
+      } else if (window.AppUI) {
+        window.AppUI.showToast(
+          'Bid Not Submitted',
+          window.AppStore.getState().apiError || 'Unable to submit bid.',
+          'rose'
+        );
+      }
+    } finally {
+      isSubmittingBid = false;
+      if (submitBtn && document.body.contains(submitBtn)) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = prevBtnHtml;
+      }
     }
   }
 
@@ -294,7 +322,6 @@ window.LogisticsPortal = (function () {
     }).join('');
 
     container.innerHTML =
-      window.AppStore.renderTripSignals() +
       '<div class="logistics-dashboard min-h-screen bg-base-200 text-base-content flex flex-col">' +
       window.AppUI.renderPortalHeader('logistics', user) +
       '  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">' +
@@ -358,15 +385,15 @@ window.LogisticsPortal = (function () {
       '            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">' +
       '              <div>' +
       '                <label class="block text-xs font-semibold text-base-content/80 mb-1">Proposed Rate per Ton (₹/MT) *</label>' +
-      '                <input type="number" step="5" min="150" max="2500" id="logistics-bid-rate" value="' + metrics.suggestedRatePerMt + '" oninput="window.LogisticsPortal.syncBidRate(\'rate\', ' + (selectedItem ? selectedItem.quantityMt : 40) + ')" required class="w-full px-3 py-2 rounded-lg border border-base-300 font-mono-num font-bold text-base-content focus:ring-2 focus:border-base-300 focus:outline-none" />' +
+      '                <input type="number" step="any" min="1" id="logistics-bid-rate" value="' + metrics.suggestedRatePerMt + '" oninput="window.LogisticsPortal.syncBidRate(\'rate\', ' + (selectedItem ? selectedItem.quantityMt : 40) + ')" required class="w-full px-3 py-2 rounded-lg border border-base-300 font-mono-num font-bold text-base-content focus:ring-2 focus:border-base-300 focus:outline-none" />' +
       '              </div>' +
       '              <div>' +
       '                <label class="block text-xs font-semibold text-base-content/80 mb-1">Proposed Total Journey Fare (₹) *</label>' +
-      '                <input type="number" step="50" min="1000" max="500000" id="logistics-bid-total" value="' + suggestedTotalFare + '" oninput="window.LogisticsPortal.syncBidRate(\'total\', ' + (selectedItem ? selectedItem.quantityMt : 40) + ')" required class="w-full px-3 py-2 rounded-lg border border-primary/40 bg-primary/10 font-mono-num font-extrabold text-primary focus:ring-2 focus:border-base-300 focus:outline-none" />' +
+      '                <input type="number" step="any" min="1" max="100000000" id="logistics-bid-total" value="' + suggestedTotalFare + '" oninput="window.LogisticsPortal.syncBidRate(\'total\', ' + (selectedItem ? selectedItem.quantityMt : 40) + ')" required class="w-full px-3 py-2 rounded-lg border border-primary/40 bg-primary/10 font-mono-num font-extrabold text-primary focus:ring-2 focus:border-base-300 focus:outline-none" />' +
       '              </div>' +
       '              <div>' +
       '                <label class="block text-xs font-semibold text-base-content/80 mb-1">Pickup Staging ETA (Hours) *</label>' +
-      '                <input type="number" step="0.5" min="0.5" max="24" id="logistics-bid-eta" value="2.0" required class="w-full px-3 py-2 rounded-lg border border-base-300 font-mono-num focus:ring-2 focus:border-base-300 focus:outline-none" />' +
+      '                <input type="number" step="any" min="0.1" max="720" id="logistics-bid-eta" value="2.0" required class="w-full px-3 py-2 rounded-lg border border-base-300 font-mono-num focus:ring-2 focus:border-base-300 focus:outline-none" />' +
       '              </div>' +
       '            </div>' +
       '            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">' +
@@ -394,7 +421,19 @@ window.LogisticsPortal = (function () {
       (selectedMill && selectedMill.status === 'awarded'
         ? '<button type="button" onclick="window.LogisticsPortal.markMillInTransit(\'' + escapeHtml(selectedMill.shipmentTripId) + '\')" class="px-4 py-2 rounded-xl text-xs font-bold bg-primary text-primary-content">Mark In Transit</button>'
         : '') +
-      '                <button type="submit" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-base-content bg-warning/20 hover:bg-warning/10 transition shadow-sm">Submit Competitive Bid for ' + (selectedItem ? escapeHtml(selectedItem._id) : '') + ' →</button>' +
+      (function () {
+        const existingBid = selectedItem && selectedItem.bids && selectedItem.bids.length > 0 ? selectedItem.bids[0] : null;
+        if (!selectedItem) {
+          return '<button type="submit" disabled class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold opacity-50 bg-base-300">Select a shipment first</button>';
+        }
+        if (existingBid) {
+          return '<span class="badge badge-success px-3 py-2 text-xs font-bold">Bid Already Submitted (₹' + Number(existingBid.proposedFareInr || 0).toLocaleString('en-IN') + ')</span>';
+        }
+        if (selectedItem.status !== 'open') {
+          return '<span class="badge badge-ghost px-3 py-2 text-xs font-bold">Bidding Closed (' + escapeHtml(selectedItem.status) + ')</span>';
+        }
+        return '<button type="submit" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-base-content bg-warning/20 hover:bg-warning/10 transition shadow-sm">Submit Competitive Bid for ' + escapeHtml(selectedItem._id) + ' →</button>';
+      })() +
       '              </div>' +
       '            </div>' +
       '          </form>' +

@@ -232,18 +232,19 @@ class PortalAuthorizationTests {
 
     @Test
     @WithMockUser(roles = "FARMER")
-    void weatherAndRouteApisReturnUnavailableResponsesWhenKeysAreMissing() throws Exception {
+    void weatherAndRouteApisUseFallbackWhenKeysAreMissing() throws Exception {
         mockMvc.perform(get("/api/weather").param("lat", "16.7").param("lng", "74.2"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.source").value("unavailable"))
-                .andExpect(jsonPath("$.condition").value("Weather unavailable"))
-                .andExpect(jsonPath("$.advisory", containsString("OPENWEATHER_API_KEY")));
+                .andExpect(jsonPath("$.source", org.hamcrest.Matchers.anyOf(
+                        org.hamcrest.Matchers.is("Open-Meteo"),
+                        org.hamcrest.Matchers.is("OpenWeather"))));
         mockMvc.perform(get("/api/route").param("fromLat", "16.7").param("fromLng", "74.2")
                         .param("toLat", "17.0").param("toLng", "75.0"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.source").value("unavailable"))
-                .andExpect(jsonPath("$.distanceKm").value(0))
-                .andExpect(jsonPath("$.geometry.coordinates.length()").value(0));
+                .andExpect(jsonPath("$.source", org.hamcrest.Matchers.anyOf(
+                        org.hamcrest.Matchers.is("osrm"),
+                        org.hamcrest.Matchers.is("estimate"))))
+                .andExpect(jsonPath("$.distanceKm", org.hamcrest.Matchers.greaterThan(0.0)));
     }
 
     @Test

@@ -2,26 +2,39 @@
     const key = 'agriTrackTheme';
     window.AppUI = window.AppUI || {};
     window.AppUI.renderPortalHeader = () => '';
-    window.AppUI.showToast = function (title, body) {
+    window.AppUI.showToast = function (title, body, tone) {
         let region = document.getElementById('app-toast-container');
         if (!region) {
             region = document.createElement('div');
             region.id = 'app-toast-container';
-            region.className = 'toast toast-top toast-end z-50 pointer-events-none';
-            region.setAttribute('aria-live', 'polite');
+            document.body.appendChild(region);
+        } else if (region.parentElement !== document.body) {
             document.body.appendChild(region);
         }
+        region.className = 'toast toast-top toast-end';
+        region.setAttribute('aria-live', 'polite');
+        region.style.cssText = 'position:fixed;top:1.25rem;right:1.25rem;z-index:9999;display:flex;flex-direction:column;gap:0.5rem;pointer-events:none;max-width:24rem;';
+
+        const alertClass = (tone === 'rose' || tone === 'error')
+            ? 'alert-error'
+            : (tone === 'amber' || tone === 'warning')
+                ? 'alert-warning'
+                : (tone === 'emerald' || tone === 'success')
+                    ? 'alert-success'
+                    : 'alert-info';
+
         const toast = document.createElement('div');
-        toast.className = 'alert alert-info pointer-events-auto shadow-lg';
+        toast.className = `alert ${alertClass} shadow-lg`;
+        toast.style.cssText = 'pointer-events:auto;min-width:16rem;';
         const content = document.createElement('div');
         const heading = document.createElement('strong');
-        heading.textContent = title;
+        heading.textContent = title || 'Notification';
         const message = document.createElement('p');
-        message.textContent = body;
+        message.textContent = body || '';
         content.append(heading, message);
         toast.appendChild(content);
         region.appendChild(toast);
-        setTimeout(() => toast.remove(), 4000);
+        setTimeout(() => toast.remove(), 4500);
     };
     const system = window.matchMedia('(prefers-color-scheme: dark)');
     let preference;
