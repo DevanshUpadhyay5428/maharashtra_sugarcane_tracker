@@ -15,6 +15,7 @@
         <ul class="steps steps-horizontal w-full" aria-label="Account creation progress"><li class="step step-primary">Choose your role</li><li class="step">Your details</li></ul>
         <div><div class="eyebrow">Step 1 of 2</div><h1>Create your account</h1><p class="form-help">Choose the workspace that matches how you use the supply chain.</p></div>
         <div th:if="${param.notice != null and param.notice[0] == 'no-google-account'}" class="alert alert-info" role="status">No account found for that Google email. Create one below.</div>
+        <div th:if="${param.notice != null and param.notice[0] == 'google-role-mismatch'}" class="alert alert-warning" role="alert">That Google email already belongs to another workspace. Use a different Google account to create this role.</div>
         <div th:if="${signupNotice}" class="alert alert-warning" role="alert" th:text="${signupNotice}"></div>
         <form action="/signup/details" method="get" class="grid gap-4" data-role-choice-form>
             <fieldset class="grid gap-3">

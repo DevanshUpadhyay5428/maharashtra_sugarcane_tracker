@@ -190,9 +190,37 @@ window.MapEngine = (function () {
     return '<span class="badge ' + tone + '">' + label + '</span>';
   }
 
+  function renderEmptyMap(containerId, config) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    renderedMaps.set(containerId, config);
+    if (routeTimers.has(containerId)) clearTimeout(routeTimers.get(containerId));
+    routeTimers.delete(containerId);
+    const oldMap = leafletMaps.get(containerId);
+    if (oldMap) oldMap.remove();
+    leafletMaps.delete(containerId);
+    const leafletId = containerId + '-leaflet';
+    el.innerHTML = '<div class="flex items-center justify-between gap-2 p-3 bg-neutral text-neutral-content">' +
+      '<span class="font-semibold">Maharashtra cane corridor</span><span class="badge badge-ghost">No pickup selected</span></div>' +
+      '<div id="' + leafletId + '" class="w-full bg-base-200" style="height:360px" role="application" aria-label="Maharashtra corridor map with no selected requests"></div>' +
+      '<div class="px-3 py-2 text-xs bg-neutral text-neutral-content"><span>© OpenStreetMap contributors</span></div>';
+    if (!window.L) {
+      document.getElementById(leafletId).innerHTML = '<div class="h-full grid place-items-center text-sm text-base-content/70">Map tiles unavailable.</div>';
+      return;
+    }
+    const map = window.L.map(leafletId, { scrollWheelZoom: false }).setView([18.6, 75.4], 7);
+    leafletMaps.set(containerId, map);
+    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+    map.whenReady(() => map.invalidateSize());
+  }
+
   function renderCorridorMap(containerId, config) {
     const el = document.getElementById(containerId);
     if (!el) return;
+    if (config.empty) return renderEmptyMap(containerId, config);
     const plotLat = Number(config.plotLat) || 16.6912;
     const plotLng = Number(config.plotLng) || 74.2448;
     const millLat = Number(config.millLat) || 16.7325;

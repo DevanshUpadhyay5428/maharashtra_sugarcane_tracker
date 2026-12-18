@@ -24,11 +24,21 @@ class GoogleAccountResolutionTest {
     private final AccountService accounts = new AccountService(users, passwords);
 
     @Test
-    void existingGoogleEmailKeepsItsSavedRoleRegardlessOfPendingRole() {
+    void existingGoogleEmailKeepsItsSavedRoleWhenRoleMatches() {
         AppUser existing = user(AppUser.Role.MILL);
         when(users.findByEmailIgnoreCase(existing.getEmail())).thenReturn(Optional.of(existing));
 
-        assertSame(existing, accounts.resolveGoogleUser(existing.getEmail(), "Ignored Name", "FARMER"));
+        assertSame(existing, accounts.resolveGoogleUser(existing.getEmail(), "Ignored Name", "MILL"));
+        verify(users, never()).save(any());
+    }
+
+    @Test
+    void existingGoogleEmailCannotSilentlySwitchToAnotherRole() {
+        AppUser existing = user(AppUser.Role.LOGISTICS);
+        when(users.findByEmailIgnoreCase(existing.getEmail())).thenReturn(Optional.of(existing));
+
+        assertThrows(AccountService.GoogleRoleMismatchException.class,
+                () -> accounts.resolveGoogleUser(existing.getEmail(), "Ignored Name", "MILL"));
         verify(users, never()).save(any());
     }
 

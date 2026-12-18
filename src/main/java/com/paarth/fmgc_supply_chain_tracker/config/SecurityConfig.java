@@ -65,6 +65,8 @@ public class SecurityConfig {
                 user = accounts.resolveGoogleUser(email, profile.getAttribute("name"), pendingRole);
             } catch (AccountService.NoGoogleAccountException noAccount) {
                 throw new OAuth2AuthenticationException(new OAuth2Error("no_google_account"), noAccount);
+            } catch (AccountService.GoogleRoleMismatchException roleMismatch) {
+                throw new OAuth2AuthenticationException(new OAuth2Error("google_role_mismatch"), roleMismatch);
             } catch (IllegalArgumentException invalidProfile) {
                 throw new OAuth2AuthenticationException(new OAuth2Error("invalid_google_profile"), invalidProfile);
             }
@@ -102,7 +104,9 @@ public class SecurityConfig {
     AuthenticationFailureHandler googleFailureHandler() {
         return (request, response, exception) -> response.sendRedirect(
                 hasOAuthError(exception, "no_google_account")
-                        ? "/signup?notice=no-google-account" : "/login?error=google");
+                        ? "/signup?notice=no-google-account"
+                        : hasOAuthError(exception, "google_role_mismatch")
+                        ? "/signup?notice=google-role-mismatch" : "/login?error=google");
     }
 
     @Bean
@@ -147,7 +151,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, "/api/trips/*/schedule").hasRole("FARMER")
                         .requestMatchers(HttpMethod.POST, "/api/trips/*/reschedule-request").hasRole("LOGISTICS")
                         .requestMatchers(HttpMethod.POST, "/api/trips").hasRole("FARMER")
-                        .requestMatchers(HttpMethod.GET, "/api/trips", "/api/trips/*").hasAnyRole("FARMER", "LOGISTICS", "MILL")
+                        .requestMatchers(HttpMethod.GET, "/api/trips", "/api/trips/*", "/api/trips/*/pass.pdf").hasAnyRole("FARMER", "LOGISTICS", "MILL")
                         .requestMatchers("/api/mill/weighbridge/**").hasRole("MILL")
                         .requestMatchers("/api/alerts/**").hasAnyRole("FARMER", "LOGISTICS", "MILL")
                         .requestMatchers("/api/health/integrations").hasRole("MILL")

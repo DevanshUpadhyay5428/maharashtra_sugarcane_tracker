@@ -51,12 +51,18 @@ public class AccountService {
     public AppUser resolveGoogleUser(String email, String displayName, String pendingRole) {
         String normalizedEmail = normalizeEmail(email);
         Optional<AppUser> existing = users.findByEmailIgnoreCase(normalizedEmail);
-        if (existing.isPresent()) return existing.get();
+        if (existing.isPresent()) {
+            if (pendingRole != null && !pendingRole.isBlank()) {
+                AppUser.Role requestedRole = parseRole(pendingRole);
+                if (existing.get().getRole() != requestedRole) {
+                    throw new GoogleRoleMismatchException(existing.get().getRole(), requestedRole);
+                }
+            }
+            return existing.get();
+        }
         if (pendingRole == null || pendingRole.isBlank()) throw new NoGoogleAccountException();
 
-        AppUser.Role role;
-        try { role = AppUser.Role.valueOf(pendingRole.trim()); }
-        catch (RuntimeException invalidRole) { throw new IllegalArgumentException("Choose a valid account type."); }
+        AppUser.Role role = parseRole(pendingRole);
         String name = displayName == null || displayName.isBlank()
                 ? normalizedEmail.substring(0, normalizedEmail.indexOf('@')) : displayName.trim();
         if (name.length() > 100) name = name.substring(0, 100);
@@ -67,6 +73,11 @@ public class AccountService {
         } catch (DataIntegrityViolationException concurrentSignIn) {
             return users.findByEmailIgnoreCase(normalizedEmail).orElseThrow(() -> concurrentSignIn);
         }
+    }
+
+    private AppUser.Role parseRole(String value) {
+        try { return AppUser.Role.valueOf(value.trim()); }
+        catch (RuntimeException invalidRole) { throw new IllegalArgumentException("Choose a valid account type."); }
     }
 
     public AppUser updateProfile(String email, AppUser.Role role, String farmerId, String plotAddress,
@@ -99,5 +110,19 @@ public class AccountService {
 
     public static class NoGoogleAccountException extends RuntimeException {
         public NoGoogleAccountException() { super("No account exists for this Google email."); }
+    }
+
+    public static class GoogleRoleMismatchException extends RuntimeException {
+        private final AppUser.Role existingRole;
+        private final AppUser.Role requestedRole;
+
+        public GoogleRoleMismatchException(AppUser.Role existingRole, AppUser.Role requestedRole) {
+            super("This Google email is already registered as " + existingRole + ". Use another Google account for a " + requestedRole + " account.");
+            this.existingRole = existingRole;
+            this.requestedRole = requestedRole;
+        }
+
+        public AppUser.Role getExistingRole() { return existingRole; }
+        public AppUser.Role getRequestedRole() { return requestedRole; }
     }
 }

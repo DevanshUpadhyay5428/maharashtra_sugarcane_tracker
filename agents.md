@@ -6,7 +6,7 @@ Guidance for AI coding agents (Codex) working in this repo. Read this fully befo
 
 **Maharashtra Sugarcane Supply Chain Tracker (MahaCaneGrid)** is a college PBL project (Data Structures + full-stack). Three roles use it: **Farmer**, **Logistics**, **Sugar Mill**. Features: plot and harvest management, transporter bidding, FRP and CCS-recovery calculation, Haversine route distance, weighbridge logging, climate/ENSO/rainfall analytics, and a **linked-list route tracker** (the DSA demo; it must stay clearly recognisable as a chain of connected nodes).
 
-Backend targets Java 25 LTS (Spring Boot + SQLite, and a separate zero-dependency `com.mahacane.Main` HTTP server). **The current task area is the frontend only.**
+Backend targets Java 25 LTS (Spring Boot + SQLite, and a separate zero-dependency `com.mahacane.Main` HTTP server). **Java is the leading backend language**: business logic, workflows, validations, and document/PDF exports belong in Java rather than JavaScript.
 
 ## How to run and verify
 
@@ -100,14 +100,14 @@ The JS finds elements by id and `data-*` attribute and calls global handlers fro
 - Keep every existing `id`, `data-*` attribute (`data-menu`, `data-search`, `data-date`, `data-sync`, `data-metric`, `data-route`, `data-signals`, `data-table`, `data-action`, `data-theme-choice`, `data-page`, `data-target`, ...), form field `name`/`id`, and handler name (`window.MillPortal.*`, `window.FarmerPortal.*`, `window.AppUI`, `window.ArchitectureModal`).
 - Keep Thymeleaf attributes (`th:*`, `sec:*`), the `_csrf` meta tags, and all fetch endpoints and payload shapes.
 - `language.js` (index.html only) may match on text or selectors. Read it before renaming any visible label, and update its dictionary if you do.
-- Do not change routes, roles or security rules. Do not touch backend Java unless a template change strictly requires it; if so, say exactly what and why.
+- Keep existing routes, roles, and security rules intact unless a feature or fix requires updating them; protect any new backend endpoints with role checks in `SecurityConfig.java` and cover them with tests.
 - Keep the architecture/schema modal working. It contains descriptive text about project files; update that text only if you rename or remove a file it names.
 
 ## Working conventions
 
 - Match the surrounding code style. Do not reformat unrelated code and do not change line endings (some files are CRLF, some LF); keep diffs reviewable.
 - Make changes in small steps and check after each step by loading the pages, not only at the end.
-- Do not add npm, a bundler, or a framework. Do not add new dependencies other than daisyUI, Tailwind 4 browser build and the existing Chart.js / lucide.
+- Do not add npm, a bundler, or a frontend framework; keep the existing frontend stack (daisyUI, Tailwind 4 browser build, Chart.js, Leaflet, lucide). Backend Java dependencies may be added in `pom.xml` when required for Java 25 LTS features, with tests verified via `./mvnw test` (`.\mvnw.cmd test` on Windows).
 - Prefer deleting CSS that daisyUI now replaces over layering overrides on top of it.
 - If this file conflicts with a task prompt, follow this file and mention the conflict in your report.
 

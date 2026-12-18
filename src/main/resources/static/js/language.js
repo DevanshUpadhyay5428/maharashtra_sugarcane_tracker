@@ -130,6 +130,22 @@
         ['Connected hubs', 'जोडलेले केंद्र'], ['Active consignments', 'सुरू असलेल्या वाहतूक विनंत्या'], ['In transit', 'मार्गावर'], ['Delayed', 'विलंबित'], ['Total cane', 'एकूण ऊस'], ['At a glance', 'थोडक्यात'], ['Shipment status', 'वाहतुकीची स्थिती'], ['Current register', 'सध्याची नोंद'], ['Registered hubs', 'नोंदणीकृत केंद्रे'], ['Cities served', 'सेवा असलेली शहरे'], ['Active corridors', 'सक्रिय मार्ग'], ['Shipments in transit', 'मार्गावर असलेल्या वाहतुका'], ['Overall network risk', 'एकूण नेटवर्क जोखीम'], ['High-risk shipments', 'उच्च जोखीम असलेल्या वाहतुका'], ['Delayed deliveries', 'विलंबित पोहोच'], ['Route issues', 'मार्गातील अडचणी'], ['Climate records', 'हवामान नोंदी'], ['Rainfall records', 'पर्जन्यमानाच्या नोंदी'], ['Sugar seasons', 'साखर हंगाम'], ['Cane comparisons', 'ऊस तुलना'], ['Open pickup requests', 'उचलण्यासाठी खुल्या विनंत्या'], ['Quotes received', 'मिळालेले दर'], ['Selected route', 'निवडलेला मार्ग'], ['Pickup district', 'उचल जिल्हा'], ['available to bid on', 'दर देण्यासाठी उपलब्ध'], ['across listed trips', 'नोंदवलेल्या विनंत्यांमध्ये'], ['estimated travel', 'अंदाजे प्रवास'], ['Network conditions', 'जाळ्याची स्थिती'], ['High shipment risk', 'उच्च जोखीम वाहतूक'], ['Delayed delivery', 'विलंबित पोहोच'], ['All clear', 'सर्व ठीक'], ['No urgent delivery alerts', 'पोहोचविषयक तातडीच्या सूचना नाहीत'], ['What to do', 'काय करावे'], ['Review delayed shipments first', 'विलंबित वाहतुकीची प्रथम तपासणी करा'], ['Open shipment register →', 'वाहतूक नोंदवही उघडा →'], ['Main route is operating normally.', 'मुख्य मार्ग सुरळीत सुरू आहे.'], ['Simulate route issue (demo)', 'मार्गातील अडचण नोंदवा'], ['Clear route issue', 'मार्गातील अडचण दूर करा'], ['Current delivery route', 'सध्याचा वाहतूक मार्ग'], ['See the main hubs used by active sugarcane shipments and check for service interruptions.', 'सुरू असलेल्या ऊस वाहतुकीसाठी वापरली जाणारी केंद्रे आणि मार्गातील अडचणी पहा.']
     ];
     const additionalPairs = [
+        ['District data: geoBoundaries (ODbL 1.0)', 'जिल्हा माहिती: geoBoundaries (ODbL 1.0)'],
+        ['Plot address', 'शेताचा पत्ता'], ['Gat number', 'गट क्रमांक'],
+        ['Village, taluka, or plot location', 'गाव, तालुका किंवा शेताचे ठिकाण'], ['e.g. 142/B', 'उदा. 142/B'],
+        ['Search and select cane variety', 'उसाची जात शोधा किंवा निवडा'],
+        ['Search mills by name or district', 'नाव किंवा जिल्ह्यानुसार कारखाना शोधा'],
+        ['Plot district', 'शेताचा जिल्हा'],
+        ['No matching varieties', 'जुळणारी ऊसाची जात आढळली नाही'],
+        ['No matching mills', 'जुळणारा कारखाना आढळला नाही'],
+        ['Save pass as PDF', 'पावती PDF जतन करा'],
+        ['Saved pass PDF', 'पावती PDF जतन झाली'],
+        ['Choose a destination mill', 'गंतव्य कारखाना निवडा'],
+        ['Co varieties', 'Co जाती'], ['CoC varieties', 'CoC जाती'], ['CoM varieties', 'CoM जाती'],
+        ['MS varieties', 'MS जाती'], ['VSI varieties', 'VSI जाती'], ['Phule varieties', 'फुले जाती'],
+        ['Current location, coordinates, and district filled.', 'सध्याचे ठिकाण, निर्देशांक आणि जिल्हा भरला आहे.'],
+        ['Coordinates filled, but no Maharashtra district was found. Enter the district manually.', 'निर्देशांक भरले आहेत, पण महाराष्ट्रातील जिल्हा सापडला नाही. जिल्हा स्वतः भरा.'],
+        ['Coordinates filled, but district lookup failed. Enter the district manually.', 'निर्देशांक भरले आहेत, पण जिल्हा शोधता आला नाही. जिल्हा स्वतः भरा.'],
         ['Live operations /', 'थेट कामकाज /'], ['Operations command', 'कामकाज नियंत्रण'],
         ['Switch role', 'भूमिका बदला'], ['Link operational', 'जोडणी कार्यरत'], ['Choose color theme', 'रंगसंगती निवडा'],
         ['Color theme', 'रंगसंगती'], ['Menu', 'मेनू'], ['Features', 'वैशिष्ट्ये'], ['Roles', 'भूमिका'],
