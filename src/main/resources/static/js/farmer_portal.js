@@ -18,27 +18,72 @@ window.FarmerPortal = (function () {
   let bidSortBy = 'fare_asc'; // 'fare_asc' | 'eta_asc' | 'rating_desc'
   let isSubmittingTrip = false;
   let awardingBidId = null;
+  let districtBoundariesPromise = null;
+  const districtBoundariesUrl = document.currentScript
+    ? new URL('maharashtra-districts.json', document.currentScript.src).href
+    : '/js/maharashtra-districts.json';
   function escapeHtml(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-  function handlePresetPlotChange(plotId) {
-    const saved = (window.AppStore.getState().savedPlots || []).find(p => p.id === plotId);
-    if (saved) {
-      const addrEl = document.getElementById('farmer-plot-address'), latEl = document.getElementById('farmer-plot-lat'), lngEl = document.getElementById('farmer-plot-lng'), distEl = document.getElementById('farmer-plot-district');
-      if(addrEl)addrEl.value=saved.address; if(latEl)latEl.value=saved.lat; if(lngEl)lngEl.value=saved.lng; if(distEl)distEl.value=saved.district; updateLivePreviewRoute(); return;
+  function loadDistrictBoundaries() {
+    if (!districtBoundariesPromise) {
+      districtBoundariesPromise = fetch(districtBoundariesUrl, { cache: 'force-cache' })
+        .then(response => {
+          if (!response.ok) throw new Error('District boundaries could not be loaded.');
+          return response.json();
+        })
+        .then(data => {
+          if (!data || !data.stateBoundary || !Array.isArray(data.districts)) {
+            throw new Error('District boundary data is invalid.');
+          }
+          return data;
+        })
+        .catch(error => {
+          districtBoundariesPromise = null;
+          throw error;
+        });
     }
-    const plot = window.MahaData.PLOT_LOCATIONS.find(function (p) {
-      return p.id === plotId;
-    });
-    if (!plot) return;
-    const addrEl = document.getElementById('farmer-plot-address');
-    const latEl = document.getElementById('farmer-plot-lat');
-    const lngEl = document.getElementById('farmer-plot-lng');
-    const distEl = document.getElementById('farmer-plot-district');
-    if (addrEl) addrEl.value = plot.label;
-    if (latEl) latEl.value = plot.lat;
-    if (lngEl) lngEl.value = plot.lng;
-    if (distEl) distEl.value = plot.district;
-    updateLivePreviewRoute();
+    return districtBoundariesPromise;
+  }
+
+  function pointInRing(longitude, latitude, ring) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const current = ring[i], previous = ring[j];
+      if ((current[1] > latitude) !== (previous[1] > latitude)
+          && longitude < (previous[0] - current[0]) * (latitude - current[1]) / (previous[1] - current[1]) + current[0]) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  }
+
+  function pointInPolygon(longitude, latitude, rings) {
+    return rings.length > 0
+      && pointInRing(longitude, latitude, rings[0])
+      && !rings.slice(1).some(ring => pointInRing(longitude, latitude, ring));
+  }
+
+  function pointInGeometry(longitude, latitude, geometry) {
+    if (!geometry || !Array.isArray(geometry.coordinates)) return false;
+    if (geometry.type === 'Polygon') return pointInPolygon(longitude, latitude, geometry.coordinates);
+    if (geometry.type === 'MultiPolygon') {
+      return geometry.coordinates.some(polygon => pointInPolygon(longitude, latitude, polygon));
+    }
+    return false;
+  }
+
+  async function findDistrict(longitude, latitude) {
+    const boundaries = await loadDistrictBoundaries();
+    if (!pointInGeometry(longitude, latitude, boundaries.stateBoundary)) return '';
+    const match = boundaries.districts.find(district => pointInGeometry(longitude, latitude, district.geometry));
+    if (!match) return '';
+    return ({
+      Ahmadnagar: 'Ahilyanagar',
+      Aurangabad: 'Chhatrapati Sambhajinagar',
+      Osmanabad: 'Dharashiv',
+      Raigarh: 'Raigad',
+      Bid: 'Beed'
+    })[match.name] || match.name;
   }
 
   function syncWeightUnits(sourceUnit) {
@@ -53,6 +98,334 @@ window.FarmerPortal = (function () {
       mtEl.value = (qtl / 10).toFixed(2);
     }
     updateLivePreviewRoute();
+  }
+
+  const VARIETY_GROUPS = [
+    {
+      label: 'Co varieties',
+      items: [
+        'Co 92005',
+        'Co 94012 (Savitri)',
+        'Co 10026 (Upahar)',
+        'Co 11015 (Athulya)',
+        'Co 86032 (Nira / Nayana)',
+        'Co 8014 (Mahalaxmi)',
+        'Co 7527',
+        'Co 7219 (Sanjivani)',
+        'Co 740',
+        'Co 419',
+        'Co 99004 (Damodar)',
+        'Co 12009 (Sankalp)',
+        'Co 13013 (Akshaya)',
+        'Co 14012 (Avani)',
+        'Co 2001-13',
+        'Co 2001-15',
+        'Co 8371 (Bhima)'
+      ]
+    },
+    { label: 'CoC varieties', items: ['CoC 671 (Vasant-1)'] },
+    {
+      label: 'CoM varieties',
+      items: [
+        'CoM 11082 (Phule 11082)',
+        'CoM 0265 (Phule 265)',
+        'CoM 88121 (Krishna)',
+        'CoM 7125 (Sampada)'
+      ]
+    },
+    { label: 'MS varieties', items: ['MS 10001 (Phule 10001)', 'MS 13081'] },
+    { label: 'VSI varieties', items: ['VSI 434', 'VSI 08005 (VSI 8005 / VSI 12121)'] },
+    {
+      label: 'Phule varieties',
+      items: ['Phule Sugarcane 15012 (MS 17082)', 'Phule 15006', 'Phule 13007']
+    }
+  ];
+  const DEFAULT_CANE_VARIETY = 'Co 86032 (Nira / Nayana)';
+  const comboboxState = {
+    'farmer-cane-variety': { filterActive: false, activeIndex: -1, lastSelectedLabel: DEFAULT_CANE_VARIETY },
+    'farmer-target-mill': { filterActive: false, activeIndex: -1, lastSelectedLabel: '' }
+  };
+
+  function getCurrentLang() {
+    return window.AppLanguage && window.AppLanguage.get ? window.AppLanguage.get() : 'en';
+  }
+
+  function getComboboxGroups(id) {
+    if (id === 'farmer-cane-variety') {
+      return VARIETY_GROUPS.map(function (group) {
+        return {
+          label: group.label,
+          badge: '',
+          items: group.items.map(function (name) {
+            return {
+              value: name,
+              label: name,
+              meta: '',
+              searchText: (name + ' ' + group.label).toLowerCase()
+            };
+          })
+        };
+      });
+    }
+
+    const lang = getCurrentLang();
+    const plotDistrict = ((document.getElementById('farmer-plot-district') || {}).value || '').trim().toLowerCase();
+    const millsByDistrict = {};
+    (window.MahaData && window.MahaData.SUGAR_MILLS ? window.MahaData.SUGAR_MILLS : []).forEach(function (mill) {
+      if (!millsByDistrict[mill.district]) millsByDistrict[mill.district] = [];
+      millsByDistrict[mill.district].push(mill);
+    });
+
+    return Object.keys(millsByDistrict).sort(function (a, b) {
+      if (plotDistrict) {
+        const aMatch = a.toLowerCase() === plotDistrict;
+        const bMatch = b.toLowerCase() === plotDistrict;
+        if (aMatch !== bMatch) return aMatch ? -1 : 1;
+      }
+      return a.localeCompare(b);
+    }).map(function (district) {
+      const mills = millsByDistrict[district];
+      const districtLabel = lang === 'mr' ? ((mills[0] && mills[0].districtMr) || district) : district;
+      const isPlotDistrict = Boolean(plotDistrict) && district.toLowerCase() === plotDistrict;
+      return {
+        label: districtLabel,
+        badge: isPlotDistrict ? 'Plot district' : '',
+        items: mills.map(function (m) {
+          const mName = lang === 'mr' ? (m.nameMr || m.name) : m.name;
+          return {
+            value: m.millId,
+            label: mName + ' • ' + m.capacityTcd + ' TCD',
+            meta: districtLabel + ' • ' + m.capacityTcd + ' TCD',
+            shortLabel: mName,
+            searchText: (m.name + ' ' + (m.nameMr || '') + ' ' + m.district + ' ' + (m.districtMr || '') + ' ' + m.capacityTcd).toLowerCase()
+          };
+        })
+      };
+    });
+  }
+
+  function findComboboxItem(id, value) {
+    if (!value) return null;
+    const groups = getComboboxGroups(id);
+    for (let i = 0; i < groups.length; i++) {
+      const match = groups[i].items.find(function (item) { return item.value === value; });
+      if (match) return match;
+    }
+    return null;
+  }
+
+  function getFilteredComboboxGroups(id) {
+    const searchEl = document.getElementById(id + '-search');
+    const state = comboboxState[id] || { filterActive: false };
+    const query = state.filterActive && searchEl ? searchEl.value.trim().toLowerCase() : '';
+    const tokens = query ? query.split(/\s+/).filter(Boolean) : [];
+    const groups = getComboboxGroups(id);
+    if (tokens.length === 0) return groups;
+    return groups.map(function (group) {
+      return {
+        label: group.label,
+        badge: group.badge,
+        items: group.items.filter(function (item) {
+          return tokens.every(function (token) { return item.searchText.includes(token); });
+        })
+      };
+    }).filter(function (group) { return group.items.length > 0; });
+  }
+
+  function renderComboboxPopup(id) {
+    const popup = document.getElementById(id + '-popup');
+    const hiddenEl = document.getElementById(id);
+    if (!popup || !hiddenEl) return;
+
+    const groups = getFilteredComboboxGroups(id);
+    const selectedValue = hiddenEl.value;
+    const state = comboboxState[id] || { activeIndex: -1 };
+    let optionIndex = 0;
+
+    if (groups.length === 0) {
+      const emptyLabel = id === 'farmer-target-mill' ? 'No matching mills' : 'No matching varieties';
+      popup.innerHTML = '<div class="px-3 py-2 text-xs text-base-content/70">' + emptyLabel + '</div>';
+      return;
+    }
+
+    popup.innerHTML = groups.map(function (group) {
+      const groupHeader =
+        '<div class="sticky top-0 z-10 flex items-center justify-between gap-2 px-2.5 py-1 rounded-md bg-base-200 text-[11px] font-bold uppercase tracking-wider text-base-content/75">' +
+        '  <span>' + escapeHtml(group.label) + '</span>' +
+        '  <span class="flex items-center gap-1.5">' +
+        (group.badge ? '<span class="badge badge-primary badge-xs">' + escapeHtml(group.badge) + '</span>' : '') +
+        '    <span class="font-mono-num text-base-content/60">' + group.items.length + '</span>' +
+        '  </span>' +
+        '</div>';
+
+      const itemsHtml = group.items.map(function (item) {
+        const currentIdx = optionIndex++;
+        const isSelected = item.value === selectedValue;
+        const isActive = currentIdx === state.activeIndex;
+        const rowCls = isSelected
+          ? 'bg-primary/15 text-primary font-semibold'
+          : isActive
+          ? 'bg-base-200 text-base-content'
+          : 'text-base-content hover:bg-base-200';
+        const displayTitle = item.shortLabel || item.label;
+        return (
+          '<button type="button" role="option" data-combobox-option="' + escapeHtml(id) + '" data-value="' + escapeHtml(item.value) + '" data-index="' + currentIdx + '" aria-selected="' + (isSelected ? 'true' : 'false') + '" onclick="window.FarmerPortal.selectComboboxOption(\'' + escapeHtml(id) + '\', this.getAttribute(\'data-value\'))" class="w-full text-left px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-2 transition ' + rowCls + '">' +
+          '  <span class="truncate">' + escapeHtml(displayTitle) + '</span>' +
+          (item.meta ? '<span class="shrink-0 text-[11px] font-mono-num text-base-content/65">' + escapeHtml(item.meta) + '</span>' : '') +
+          '</button>'
+        );
+      }).join('');
+
+      return '<div class="mb-1 last:mb-0">' + groupHeader + '<div class="mt-0.5 space-y-0.5">' + itemsHtml + '</div></div>';
+    }).join('');
+  }
+
+  function bindComboboxOutsideClick() {
+    if (window.__mahaComboboxBound) return;
+    window.__mahaComboboxBound = true;
+    document.addEventListener('pointerdown', function (event) {
+      ['farmer-cane-variety', 'farmer-target-mill'].forEach(function (id) {
+        const wrapper = document.querySelector('[data-combobox="' + id + '"]');
+        if (wrapper && !wrapper.contains(event.target)) closeCombobox(id);
+      });
+    });
+  }
+
+  function openCombobox(id, fromFocus) {
+    bindComboboxOutsideClick();
+    const otherId = id === 'farmer-cane-variety' ? 'farmer-target-mill' : 'farmer-cane-variety';
+    closeCombobox(otherId);
+    const popup = document.getElementById(id + '-popup');
+    const searchEl = document.getElementById(id + '-search');
+    if (!popup || !searchEl) return;
+    if (fromFocus && searchEl.value && searchEl.value === (comboboxState[id] || {}).lastSelectedLabel) {
+      searchEl.dataset.justFocused = '1';
+      searchEl.select();
+    }
+    comboboxState[id].filterActive = false;
+    comboboxState[id].activeIndex = -1;
+    renderComboboxPopup(id);
+    popup.classList.remove('hidden');
+    searchEl.setAttribute('aria-expanded', 'true');
+  }
+
+  function preserveFocusSelection(event, input) {
+    if (input && input.dataset.justFocused === '1') {
+      delete input.dataset.justFocused;
+      event.preventDefault();
+    }
+  }
+
+  function closeCombobox(id) {
+    const popup = document.getElementById(id + '-popup');
+    const searchEl = document.getElementById(id + '-search');
+    if (popup) popup.classList.add('hidden');
+    if (searchEl) searchEl.setAttribute('aria-expanded', 'false');
+    if (comboboxState[id]) comboboxState[id].activeIndex = -1;
+  }
+
+  function onComboboxInput(id) {
+    const searchEl = document.getElementById(id + '-search');
+    const hiddenEl = document.getElementById(id);
+    const popup = document.getElementById(id + '-popup');
+    if (!searchEl || !hiddenEl || !popup) return;
+
+    searchEl.setCustomValidity('');
+    const state = comboboxState[id];
+    state.filterActive = true;
+    state.activeIndex = -1;
+
+    if (hiddenEl.value && searchEl.value !== state.lastSelectedLabel) {
+      hiddenEl.value = '';
+      state.lastSelectedLabel = '';
+      if (id === 'farmer-target-mill') updateLivePreviewRoute();
+    }
+
+    renderComboboxPopup(id);
+    popup.classList.remove('hidden');
+    searchEl.setAttribute('aria-expanded', 'true');
+  }
+
+  function selectComboboxOption(id, value) {
+    const hiddenEl = document.getElementById(id);
+    const searchEl = document.getElementById(id + '-search');
+    const item = findComboboxItem(id, value);
+    if (!hiddenEl || !searchEl || !item) return;
+
+    hiddenEl.value = item.value;
+    searchEl.value = item.label;
+    searchEl.setCustomValidity('');
+    comboboxState[id].filterActive = false;
+    comboboxState[id].activeIndex = -1;
+    comboboxState[id].lastSelectedLabel = item.label;
+    closeCombobox(id);
+    if (id === 'farmer-target-mill') updateLivePreviewRoute();
+  }
+
+  function onComboboxKeydown(event, id) {
+    const popup = document.getElementById(id + '-popup');
+    if (!popup) return;
+    if (event.key === 'Escape') {
+      closeCombobox(id);
+      return;
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Enter') return;
+
+    if (popup.classList.contains('hidden')) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        openCombobox(id);
+      }
+      return;
+    }
+
+    const options = Array.from(popup.querySelectorAll('[data-combobox-option]'));
+    if (options.length === 0) return;
+
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const state = comboboxState[id];
+      const delta = event.key === 'ArrowDown' ? 1 : -1;
+      state.activeIndex = (state.activeIndex + delta + options.length) % options.length;
+      renderComboboxPopup(id);
+      const activeBtn = popup.querySelector('[data-index="' + state.activeIndex + '"]');
+      if (activeBtn) activeBtn.scrollIntoView({ block: 'nearest' });
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      const idx = comboboxState[id].activeIndex >= 0 ? comboboxState[id].activeIndex : 0;
+      const targetBtn = options[idx];
+      if (targetBtn) selectComboboxOption(id, targetBtn.getAttribute('data-value'));
+    }
+  }
+
+  function resetComboboxes() {
+    const varietyHidden = document.getElementById('farmer-cane-variety');
+    const varietySearch = document.getElementById('farmer-cane-variety-search');
+    if (varietyHidden && varietySearch) {
+      varietyHidden.value = DEFAULT_CANE_VARIETY;
+      varietySearch.value = DEFAULT_CANE_VARIETY;
+      varietySearch.setCustomValidity('');
+    }
+    comboboxState['farmer-cane-variety'] = {
+      filterActive: false,
+      activeIndex: -1,
+      lastSelectedLabel: DEFAULT_CANE_VARIETY
+    };
+    closeCombobox('farmer-cane-variety');
+
+    const millHidden = document.getElementById('farmer-target-mill');
+    const millSearch = document.getElementById('farmer-target-mill-search');
+    if (millHidden && millSearch) {
+      millHidden.value = '';
+      millSearch.value = '';
+      millSearch.setCustomValidity('');
+    }
+    comboboxState['farmer-target-mill'] = {
+      filterActive: false,
+      activeIndex: -1,
+      lastSelectedLabel: ''
+    };
+    closeCombobox('farmer-target-mill');
   }
 
   function renderRouteSummary(metrics, qtyMt) {
@@ -129,11 +502,39 @@ window.FarmerPortal = (function () {
     const status = document.getElementById('farmer-location-status');
     if (!navigator.geolocation) { if (status) status.textContent = 'This browser does not provide location access.'; return; }
     if (!window.isSecureContext && !['localhost', '127.0.0.1'].includes(location.hostname)) { if (status) status.textContent = 'Location access requires HTTPS or localhost.'; return; }
+    const latEl = document.getElementById('farmer-plot-lat');
+    const lngEl = document.getElementById('farmer-plot-lng');
+    const districtEl = document.getElementById('farmer-plot-district');
+    if (!latEl || !lngEl || !districtEl) {
+      if (status) status.textContent = 'Location fields are unavailable. Enter the details manually.';
+      return;
+    }
     if (status) status.textContent = 'Waiting for location permission…';
-    navigator.geolocation.getCurrentPosition(position => {
-      document.getElementById('farmer-plot-lat').value = position.coords.latitude.toFixed(4);
-      document.getElementById('farmer-plot-lng').value = position.coords.longitude.toFixed(4);
+    navigator.geolocation.getCurrentPosition(async position => {
+      const latitude = position.coords.latitude;
+      const longitude = position.coords.longitude;
+      latEl.value = latitude.toFixed(4);
+      lngEl.value = longitude.toFixed(4);
+      districtEl.value = '';
       updateLivePreviewRoute();
+      try {
+        const district = await findDistrict(longitude, latitude);
+        if (district) {
+          districtEl.value = district;
+          if (status) {
+            status.textContent = 'Current location, coordinates, and district filled.';
+            status.className = 'form-help text-success';
+          }
+        } else if (status) {
+          status.textContent = 'Coordinates filled, but no Maharashtra district was found. Enter the district manually.';
+          status.className = 'form-help text-warning';
+        }
+      } catch (error) {
+        if (status) {
+          status.textContent = 'Coordinates filled, but district lookup failed. Enter the district manually.';
+          status.className = 'form-help text-warning';
+        }
+      }
     }, error => {
       if (status) status.textContent = error.code === error.PERMISSION_DENIED ? 'Location permission was denied.' : error.code === error.TIMEOUT ? 'Location request timed out. Try again or enter coordinates manually.' : 'Location is unavailable. Enter coordinates manually.';
     }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
@@ -149,8 +550,8 @@ window.FarmerPortal = (function () {
     const prevBtnHtml = submitBtn ? submitBtn.innerHTML : '';
     if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Submitting…'; }
 
-    const plotId = document.getElementById('farmer-plot-preset').value;
-    const plotAddress = document.getElementById('farmer-plot-address').value;
+    const plotAddress = document.getElementById('farmer-plot-address').value.trim();
+    const gatNumber = document.getElementById('farmer-plot-gat-number').value.trim();
     const district = document.getElementById('farmer-plot-district').value;
     const plotLat = document.getElementById('farmer-plot-lat').value;
     const plotLng = document.getElementById('farmer-plot-lng').value;
@@ -160,11 +561,41 @@ window.FarmerPortal = (function () {
     const targetMillId = document.getElementById('farmer-target-mill').value;
     const harvestDate = document.getElementById('farmer-harvest-date').value;
     const harvestWindow = document.getElementById('farmer-harvest-window').value;
+    const varietySearchEl = document.getElementById('farmer-cane-variety-search');
+    const millSearchEl = document.getElementById('farmer-target-mill-search');
+
+    if (!caneVariety) {
+      isSubmittingTrip = false;
+      if (submitBtn && document.body.contains(submitBtn)) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = prevBtnHtml;
+      }
+      if (varietySearchEl) {
+        varietySearchEl.setCustomValidity('Select a cane variety from the list.');
+        varietySearchEl.reportValidity();
+        openCombobox('farmer-cane-variety');
+      }
+      return;
+    }
+
+    if (!targetMillId) {
+      isSubmittingTrip = false;
+      if (submitBtn && document.body.contains(submitBtn)) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = prevBtnHtml;
+      }
+      if (millSearchEl) {
+        millSearchEl.setCustomValidity('Select a destination mill from the list.');
+        millSearchEl.reportValidity();
+        openCombobox('farmer-target-mill');
+      }
+      return;
+    }
 
     try {
       const newTrip = await window.AppStore.addTransportTrip({
-        plotId: plotId,
-        plotAddress: plotAddress,
+        plotId: 'PLOT-USER',
+        plotAddress: plotAddress + ', Gat No. ' + gatNumber,
         district: district,
         plotLat: plotLat,
         plotLng: plotLng,
@@ -177,7 +608,10 @@ window.FarmerPortal = (function () {
       });
 
       if (newTrip && window.AppUI) {
-        if (form) form.reset();
+        if (form) {
+          form.reset();
+          resetComboboxes();
+        }
         window.AppUI.showToast(
           'Trip Submitted (' + newTrip.tripId + ')',
           newTrip.quantityMt + ' MT (' + newTrip.quantityQuintals + ' Qtl) broadcast to Maharashtra Logistics Marketplace.',
@@ -238,6 +672,37 @@ window.FarmerPortal = (function () {
     }
   }
 
+  async function downloadTodchiParchiPdf(tripId) {
+    const state = window.AppStore.getState();
+    const trip = (state.trips || []).find(function (t) { return t.tripId === tripId; }) || (state.trips || [])[0];
+    if (!trip || !trip.tripId) return;
+
+    const permitNo = trip.gatePassCode || trip.tripId;
+    const filename = 'harvest-pass-' + String(permitNo).replace(/[^a-zA-Z0-9_-]+/g, '-') + '.pdf';
+    try {
+      const response = await fetch('/api/trips/' + encodeURIComponent(trip.tripId) + '/pass.pdf', { cache: 'no-store' });
+      if (!response.ok) {
+        throw new Error('Server returned ' + response.status);
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      if (window.AppUI) {
+        window.AppUI.showToast('Saved pass PDF', filename + ' downloaded.', 'emerald');
+      }
+    } catch (err) {
+      if (window.AppUI) {
+        window.AppUI.showToast('PDF download failed', 'Run the Java Spring Boot backend to generate the harvest pass PDF.', 'rose');
+      }
+    }
+  }
+
   // MODAL 1: DIGITAL TODCHI PARCHI (CUTTING PERMIT / GATE PASS)
   function openTodchiParchiModal(tripId) {
     const state = window.AppStore.getState();
@@ -295,7 +760,7 @@ window.FarmerPortal = (function () {
       '  </div>' +
       '  <!-- Actions -->' +
       '  <div class="flex justify-between items-center pt-2">' +
-      '    <button type="button" onclick="window.print()" class="btn btn-neutral btn-sm">Print pass</button>' +
+      '    <button type="button" onclick="window.FarmerPortal.downloadTodchiParchiPdf(\'' + escapeHtml(trip ? trip.tripId : '') + '\')" class="btn btn-neutral btn-sm">Save pass as PDF</button>' +
       '    <div class="flex gap-2">' +
       '      <button type="button" onclick="window.FarmerPortal.openSmsModal(\'' + (trip ? trip.tripId : '') + '\')" class="btn btn-outline btn-sm">SMS Alert</button>' +
       '      <button type="button" onclick="window.FarmerPortal.closeTodchiParchiModal()" class="px-4 py-2 rounded-lg bg-base-200 hover:bg-base-200 text-base-content/80 font-bold text-xs border border-base-300">Close</button>' +
@@ -442,35 +907,22 @@ window.FarmerPortal = (function () {
         return t.tripId === state.selectedTripIdForMap;
       }) || trips[0];
 
-    const presetOptionsHtml = window.MahaData.PLOT_LOCATIONS.map(function (p) {
-      return '<option value="' + p.id + '">' + p.label + '</option>';
-    }).join('') + (state.savedPlots || []).map(p => '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.label) + ' · saved</option>').join('');
-
-    const lang = window.AppLanguage && window.AppLanguage.get ? window.AppLanguage.get() : 'en';
-    const millOptionsHtml = window.MahaData.SUGAR_MILLS.map(function (m) {
-      const mName = lang === 'mr' ? (m.nameMr || m.name) : m.name;
-      const mDist = lang === 'mr' ? (m.districtMr || m.district) : m.district;
-      return (
-        '<option value="' + escapeHtml(m.millId) + '">' +
-        escapeHtml(mName) + ' (' + escapeHtml(mDist) + ') • ' + m.capacityTcd + ' TCD' +
-        '</option>'
-      );
-    }).join('');
     if (!window.__mahaMillLangBound) {
       window.__mahaMillLangBound = true;
-      window.addEventListener('mahalanguagechange', function (ev) {
-        const sel = document.getElementById('farmer-target-mill');
-        if (!sel || !window.MahaData || !window.MahaData.SUGAR_MILLS) return;
-        const nextLang = (ev && ev.detail && ev.detail.language) || (window.AppLanguage && window.AppLanguage.get ? window.AppLanguage.get() : 'en');
-        const currentVal = sel.value;
-        Array.from(sel.options).forEach(function (opt) {
-          const mill = window.MahaData.SUGAR_MILLS.find(function (m) { return m.millId === opt.value; });
-          if (!mill) return;
-          const mName = nextLang === 'mr' ? (mill.nameMr || mill.name) : mill.name;
-          const mDist = nextLang === 'mr' ? (mill.districtMr || mill.district) : mill.district;
-          opt.textContent = mName + ' (' + mDist + ') • ' + mill.capacityTcd + ' TCD';
-        });
-        sel.value = currentVal;
+      window.addEventListener('mahalanguagechange', function () {
+        const millHidden = document.getElementById('farmer-target-mill');
+        const millSearch = document.getElementById('farmer-target-mill-search');
+        if (millHidden && millSearch && millHidden.value) {
+          const item = findComboboxItem('farmer-target-mill', millHidden.value);
+          if (item) {
+            millSearch.value = item.label;
+            comboboxState['farmer-target-mill'].lastSelectedLabel = item.label;
+          }
+        }
+        const millPopup = document.getElementById('farmer-target-mill-popup');
+        if (millPopup && !millPopup.classList.contains('hidden')) {
+          renderComboboxPopup('farmer-target-mill');
+        }
       });
     }
 
@@ -639,16 +1091,14 @@ window.FarmerPortal = (function () {
       '        <p class="text-xs text-primary mt-0.5">Add plot coordinates, harvest date, and delivery mill</p>' +
       '      </div>' +
       '      <form onsubmit="window.FarmerPortal.handleRegisterTripSubmit(event)" class="p-5 space-y-3.5 text-xs sm:text-sm">' +
-      '        <div>' +
-      '          <label class="block text-xs font-semibold text-base-content/80 mb-1">Select a registered plot</label>' +
-      '          <select id="farmer-plot-preset" onchange="window.FarmerPortal.handlePresetPlotChange(this.value)" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-base-300 bg-base-200 focus:bg-base-100 focus:ring-2 focus:border-base-300 focus:outline-none">' +
-      presetOptionsHtml +
-      '          </select>' +
-      '        </div>' +
       '        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' +
-      '          <div class="sm:col-span-2">' +
-      '            <label class="block text-xs font-semibold text-base-content/80 mb-1">Plot address and Gat number *</label>' +
-      '            <input type="text" id="farmer-plot-address" value="' + escapeHtml(user.plotAddress || '') + '" placeholder="Enter plot address and Gat number" oninput="window.FarmerPortal.updateLivePreviewRoute()" required class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-base-300 focus:ring-2 focus:border-base-300 focus:outline-none" />' +
+      '          <div>' +
+      '            <label class="block text-xs font-semibold text-base-content/80 mb-1">Plot address *</label>' +
+      '            <input type="text" id="farmer-plot-address" value="" placeholder="Village, taluka, or plot location" oninput="window.FarmerPortal.updateLivePreviewRoute()" required class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-base-300 focus:ring-2 focus:border-base-300 focus:outline-none" />' +
+      '          </div>' +
+      '          <div>' +
+      '            <label class="block text-xs font-semibold text-base-content/80 mb-1">Gat number *</label>' +
+      '            <input type="text" id="farmer-plot-gat-number" value="" placeholder="e.g. 142/B" required class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-base-300 focus:ring-2 focus:border-base-300 focus:outline-none" />' +
       '          </div>' +
       '          <div>' +
       '            <label class="block text-xs font-semibold text-base-content/80 mb-1">District *</label>' +
@@ -665,7 +1115,7 @@ window.FarmerPortal = (function () {
       '            <input type="number" step="0.0001" id="farmer-plot-lng" value="" placeholder="e.g. 74.2448" oninput="window.FarmerPortal.updateLivePreviewRoute()" required class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-base-300 font-mono-num focus:ring-2 focus:border-base-300 focus:outline-none" />' +
       '          </div>' +
       '        </div>' +
-      '        <div class="flex flex-wrap items-center gap-2"><button type="button" class="btn btn-outline btn-sm" onclick="window.FarmerPortal.useCurrentLocation()">Use my current location</button><p id="farmer-location-status" class="form-help" role="status" aria-live="polite">Use your device location or click the map to place the plot marker.</p></div>' +
+      '        <div class="flex flex-wrap items-center gap-2"><button type="button" class="btn btn-outline btn-sm" onclick="window.FarmerPortal.useCurrentLocation()">Use my current location</button><p id="farmer-location-status" class="form-help" role="status" aria-live="polite">Use your device location or click the map to place the plot marker.</p><a class="form-help" href="https://www.geoboundaries.org/" target="_blank" rel="noopener noreferrer">District data: geoBoundaries (ODbL 1.0)</a></div>' +
       '        <div class="grid grid-cols-2 gap-3 pt-1 border-t border-base-300">' +
       '          <div>' +
       '            <label class="block text-xs font-semibold text-base-content/80 mb-1">Quantity (metric tonnes) *</label>' +
@@ -678,16 +1128,16 @@ window.FarmerPortal = (function () {
       '        </div>' +
       '        <div class="grid grid-cols-2 gap-3">' +
       '          <div>' +
-      '            <label class="block text-xs font-semibold text-base-content/80 mb-1">Cane variety</label>' +
-      '            <select id="farmer-cane-variety" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-base-300 bg-base-100 focus:ring-2 focus:border-base-300 focus:outline-none">' +
-      '              <option value="Co 86032">Co 86032 (high sugar recovery)</option>' +
-      '              <option value="CoM 0265">CoM 0265 (Phule 265)</option>' +
-      '              <option value="Co 94012">Co 94012 (early maturing)</option>' +
-      '              <option value="CoC 671">CoC 671</option>' +
-      '            </select>' +
+      '            <label for="farmer-cane-variety-search" class="block text-xs font-semibold text-base-content/80 mb-1">Cane variety</label>' +
+      '            <div class="relative" data-combobox="farmer-cane-variety">' +
+      '              <input type="hidden" id="farmer-cane-variety" value="' + escapeHtml(DEFAULT_CANE_VARIETY) + '" />' +
+      '              <input type="text" id="farmer-cane-variety-search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="farmer-cane-variety-popup" autocomplete="off" required value="' + escapeHtml(DEFAULT_CANE_VARIETY) + '" placeholder="Search and select cane variety" onfocus="window.FarmerPortal.openCombobox(\'farmer-cane-variety\', true)" onmouseup="window.FarmerPortal.preserveFocusSelection(event, this)" onclick="window.FarmerPortal.openCombobox(\'farmer-cane-variety\')" oninput="window.FarmerPortal.onComboboxInput(\'farmer-cane-variety\')" onkeydown="window.FarmerPortal.onComboboxKeydown(event, \'farmer-cane-variety\')" class="w-full px-3 py-1.5 pr-8 text-xs sm:text-sm rounded-lg border border-base-300 bg-base-100 text-base-content focus:ring-2 focus:border-base-300 focus:outline-none" />' +
+      '              <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-base-content/50" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>' +
+      '              <div id="farmer-cane-variety-popup" role="listbox" class="hidden absolute left-0 right-0 top-full z-40 mt-1 max-h-64 overflow-y-auto rounded-xl border border-base-300 bg-base-100 shadow-xl p-1.5 text-xs sm:text-sm"></div>' +
+      '            </div>' +
       '          </div>' +
       '          <div>' +
-      '            <label class="block text-xs font-semibold text-base-content/80 mb-1">Crop season</label>' +
+      '            <label for="farmer-crop-type" class="block text-xs font-semibold text-base-content/80 mb-1">Crop season</label>' +
       '            <select id="farmer-crop-type" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-base-300 bg-base-100 focus:ring-2 focus:border-base-300 focus:outline-none">' +
       '              <option value="Adsali (18-Month)">Adsali (18-month)</option>' +
       '              <option value="Pre-Seasonal">Pre-seasonal</option>' +
@@ -697,10 +1147,13 @@ window.FarmerPortal = (function () {
       '          </div>' +
       '        </div>' +
       '        <div>' +
-      '          <label class="block text-xs font-semibold text-base-content/80 mb-1">Destination mill *</label>' +
-      '          <select id="farmer-target-mill" onchange="window.FarmerPortal.updateLivePreviewRoute()" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-base-300 bg-base-100 font-medium text-base-content focus:ring-2 focus:border-base-300 focus:outline-none">' +
-      millOptionsHtml +
-      '          </select>' +
+      '          <label for="farmer-target-mill-search" class="block text-xs font-semibold text-base-content/80 mb-1">Destination mill *</label>' +
+      '          <div class="relative" data-combobox="farmer-target-mill">' +
+      '            <input type="hidden" id="farmer-target-mill" value="" />' +
+      '            <input type="text" id="farmer-target-mill-search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="farmer-target-mill-popup" autocomplete="off" required value="" placeholder="Search mills by name or district" onfocus="window.FarmerPortal.openCombobox(\'farmer-target-mill\', true)" onmouseup="window.FarmerPortal.preserveFocusSelection(event, this)" onclick="window.FarmerPortal.openCombobox(\'farmer-target-mill\')" oninput="window.FarmerPortal.onComboboxInput(\'farmer-target-mill\')" onkeydown="window.FarmerPortal.onComboboxKeydown(event, \'farmer-target-mill\')" class="w-full px-3 py-2 pr-8 text-xs sm:text-sm rounded-lg border border-base-300 bg-base-100 font-medium text-base-content focus:ring-2 focus:border-base-300 focus:outline-none" />' +
+      '            <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-base-content/50" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>' +
+      '            <div id="farmer-target-mill-popup" role="listbox" class="hidden absolute left-0 right-0 top-full z-40 mt-1 max-h-64 overflow-y-auto rounded-xl border border-base-300 bg-base-100 shadow-xl p-1.5 text-xs sm:text-sm"></div>' +
+      '          </div>' +
       '        </div>' +
       '        <div class="grid grid-cols-2 gap-3">' +
       '          <div>' +
@@ -773,6 +1226,7 @@ window.FarmerPortal = (function () {
       '  </div>' +
       '</div>';
 
+    resetComboboxes();
     if (state.apiError) { const notice = document.createElement('div'); notice.className = 'alert alert-error mb-4'; notice.textContent = state.apiError; container.prepend(notice); }
     // Render interactive map for selected trip
     if (selectedTrip) {
@@ -791,7 +1245,11 @@ window.FarmerPortal = (function () {
 
   return {
     render: render,
-    handlePresetPlotChange: handlePresetPlotChange,
+    openCombobox: openCombobox,
+    preserveFocusSelection: preserveFocusSelection,
+    onComboboxInput: onComboboxInput,
+    onComboboxKeydown: onComboboxKeydown,
+    selectComboboxOption: selectComboboxOption,
     syncWeightUnits: syncWeightUnits,
     updateLivePreviewRoute: updateLivePreviewRoute,
     handleRegisterTripSubmit: handleRegisterTripSubmit,
@@ -801,6 +1259,7 @@ window.FarmerPortal = (function () {
     setBidSort: setBidSort,
     handleAwardBid: handleAwardBid,
     openTodchiParchiModal: openTodchiParchiModal,
+    downloadTodchiParchiPdf: downloadTodchiParchiPdf,
     closeTodchiParchiModal: closeTodchiParchiModal,
     openFrpReceiptModal: openFrpReceiptModal,
     closeFrpReceiptModal: closeFrpReceiptModal,

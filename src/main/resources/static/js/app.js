@@ -18,10 +18,27 @@ const api = async (url, options) => {
     const csrf = document.querySelector('meta[name="_csrf"]')?.content;
     const header = document.querySelector('meta[name="_csrf_header"]')?.content;
     const method = options?.method?.toUpperCase() || 'GET';
-    const headers = { ...(options?.headers || {}), ...(method !== 'GET' && csrf && header ? { [header]: csrf } : {}) };
+    const hasJsonBody = typeof options?.body === 'string';
+    const headers = {
+        ...(hasJsonBody ? { 'Content-Type': 'application/json' } : {}),
+        ...(options?.headers || {}),
+        ...(method !== 'GET' && csrf && header ? { [header]: csrf } : {})
+    };
     const response = await fetch(url, { cache: 'no-store', ...options, headers });
     if (!response.ok) {
-        const error = new Error(`${response.status} ${response.statusText}`);
+        let detail = '';
+        try {
+            const text = await response.text();
+            if (text) {
+                try {
+                    const json = JSON.parse(text);
+                    detail = json.message || json.detail || json.error || text;
+                } catch {
+                    detail = text;
+                }
+            }
+        } catch { /* ignore body read error */ }
+        const error = new Error(detail ? `${response.status} ${detail}` : `${response.status} ${response.statusText}`.trim());
         error.status = response.status;
         throw error;
     }
@@ -115,7 +132,7 @@ function renderTripRiskCard(item) {
     const rescheduleForm = item.canReschedule
         ? `<form class="mt-3 pt-3 border-t border-base-300 flex flex-wrap items-end gap-2" data-reschedule-form data-trip-id="${escapeHtml(item.tripId)}" data-channel="${escapeHtml(item.channel)}">
                 <label class="text-xs font-semibold">New Date<input type="date" name="date" value="${escapeHtml(item.scheduledDate || '')}" required class="input input-bordered input-xs block mt-1"></label>
-                <label class="text-xs font-semibold">New Time Window<input type="text" name="window" value="${escapeHtml(item.scheduledWindow || '')}" placeholder="e.g. 06:00 AM - 10:00 AM" class="input input-bordered input-xs block mt-1"></label>
+                <label class="text-xs font-semibold">New Time Window<input type="text" name="window" maxlength="80" value="${escapeHtml(item.scheduledWindow || '')}" placeholder="e.g. 06:00 AM - 10:00 AM" class="input input-bordered input-xs block mt-1"></label>
                 <button type="submit" class="btn btn-primary btn-xs">Change Date / Time</button>
            </form>`
         : '';
@@ -157,7 +174,7 @@ function bindAlertActions(root) {
                 ? { pickupDate: date, pickupWindow: win }
                 : { harvestDate: date, harvestWindow: win };
             try {
-                await api(url, { method: 'PATCH', body: JSON.stringify(body) });
+                await api(url, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
                 notify(`Updated schedule for ${id}`);
                 await load();
             } catch (err) {
@@ -175,7 +192,7 @@ function bindAlertActions(root) {
                 ? `/api/mill-shipments/${encodeURIComponent(id)}/reschedule-request`
                 : `/api/trips/${encodeURIComponent(id)}/reschedule-request`;
             try {
-                await api(url, { method: 'POST', body: JSON.stringify({ note }) });
+                await api(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ note }) });
                 notify(`Reschedule requested for ${id}`);
                 await load();
             } catch (err) {

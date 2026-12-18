@@ -1,6 +1,9 @@
 package com.paarth.fmgc_supply_chain_tracker.controller;
 import com.paarth.fmgc_supply_chain_tracker.service.DomainEventService;
 import com.paarth.fmgc_supply_chain_tracker.service.TripWorkflowService;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
@@ -13,6 +16,7 @@ public class TripController {
  @GetMapping public List<Map<String,Object>> list(Authentication a){return service.list(role(a),DomainEventService.email(a));}
  @PostMapping public Map<String,Object> create(@Valid @RequestBody TripCreateRequest body,Authentication a){return service.create(body,DomainEventService.email(a));}
  @GetMapping("/{id}") public Map<String,Object> one(@PathVariable String id,Authentication a){return service.one(id,role(a),DomainEventService.email(a));}
+ @GetMapping(value="/{id}/pass.pdf", produces=MediaType.APPLICATION_PDF_VALUE) public ResponseEntity<byte[]> passPdf(@PathVariable String id,Authentication a){byte[] pdf=service.passPdf(id,role(a),DomainEventService.email(a));String safeId=id.replaceAll("[^a-zA-Z0-9_-]","");return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION,"attachment; filename=\"harvest-pass-"+safeId+".pdf\"").contentType(MediaType.APPLICATION_PDF).body(pdf);}
  @PostMapping("/{id}/bids") public Object bid(@PathVariable String id,@Valid @RequestBody BidCreateRequest body,Authentication a){return service.bid(id,body,DomainEventService.email(a));}
  @GetMapping("/{id}/bids") public Object bids(@PathVariable String id,Authentication a){return service.bidsFor(id,role(a),DomainEventService.email(a));}
  @GetMapping("/{id}/history") public Object history(@PathVariable String id,Authentication a){return service.history(id,role(a),DomainEventService.email(a));}

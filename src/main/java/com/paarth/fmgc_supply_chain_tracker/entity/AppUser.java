@@ -34,7 +34,8 @@ public class AppUser implements UserDetails {
     private String millLicense;
     private String millId;
     private String mobileNumber;
-    @Column(name = "avatar_data", columnDefinition = "BLOB")
+    @Lob
+    @Column(name = "avatar_data")
     private byte[] avatarData;
     private String avatarContentType;
 

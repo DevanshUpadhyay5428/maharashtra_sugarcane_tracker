@@ -39,8 +39,8 @@ window.LogisticsPortal = (function () {
       });
       const activePlot = window.MahaData.PLOT_LOCATIONS.find(function (candidate) {
         return candidate.id === (current && current.plotId) || candidate.district === (current && current.district);
-      }) || window.MahaData.PLOT_LOCATIONS[0];
-      if (container && activePlot.id === plot.id && document.getElementById('app-root') === container) render(container);
+      });
+      if (container && activePlot && activePlot.id === plot.id && document.getElementById('app-root') === container) render(container);
       return weather;
     });
   }
@@ -78,21 +78,6 @@ window.LogisticsPortal = (function () {
     }
   }
 
-  function syncBidRate(sourceField, quantityMt) {
-    const totalEl = document.getElementById('logistics-bid-total');
-    const rateEl = document.getElementById('logistics-bid-rate');
-    if (!totalEl || !rateEl || !quantityMt) return;
-    if (sourceField === 'rate') {
-      if (rateEl.value === '') { totalEl.value = ''; return; }
-      const rate = parseFloat(rateEl.value);
-      if (Number.isFinite(rate)) totalEl.value = Math.round(rate * quantityMt);
-    } else {
-      if (totalEl.value === '') { rateEl.value = ''; return; }
-      const total = parseFloat(totalEl.value);
-      if (Number.isFinite(total)) rateEl.value = Number((total / quantityMt).toFixed(2));
-    }
-  }
-
   async function handleBidSubmit(event, tripId, channel) {
     if (event) event.preventDefault();
     if (isSubmittingBid || !tripId) return;
@@ -113,8 +98,8 @@ window.LogisticsPortal = (function () {
     const notesEl = document.getElementById('logistics-bid-notes');
 
     const payload = {
-      proposedFareInr: totalEl ? totalEl.value : 18000,
-      etaPickupHrs: etaEl ? etaEl.value : 2.0,
+      proposedFareInr: totalEl ? totalEl.value : '',
+      etaPickupHrs: etaEl ? etaEl.value : '',
       vehicleType: vehTypeEl ? vehTypeEl.value : 'Heavy Cane Truck (25 MT)',
       vehicleRegNo: vehRegEl ? vehRegEl.value : '',
       notes: notesEl ? notesEl.value : ''
@@ -201,26 +186,23 @@ window.LogisticsPortal = (function () {
     } else if (sel && sel.channel === 'farmer') {
       selectedItem = farmerTrips.find(function (t) { return t.tripId === sel.id; }) || null;
     }
-    if (!selectedItem) {
-      selectedItem = filteredTrips[0] || allShipments[0] || null;
-    }
     const isMillSelected = selectedItem && selectedItem._channel === 'mill';
     const selectedTrip = !isMillSelected ? selectedItem : null;
     const selectedMill = isMillSelected ? selectedItem : null;
 
     // Match pickup plot weather profile
-    const plotProfile =
-      window.MahaData.PLOT_LOCATIONS.find(function (p) {
-        return p.id === (selectedTrip && selectedTrip.plotId) || p.district === (selectedTrip && selectedTrip.district);
-      }) || window.MahaData.PLOT_LOCATIONS[0];
-
-    const liveWeather = weatherByPlot.get(plotProfile.id);
-    const weather = liveWeather || Object.assign({}, plotProfile.weather, { source: 'loading', cached: false });
+    const plotProfile = selectedTrip && window.MahaData.PLOT_LOCATIONS.find(function (p) {
+      return p.id === selectedTrip.plotId || p.district === selectedTrip.district;
+    });
+    const liveWeather = plotProfile && weatherByPlot.get(plotProfile.id);
+    const weather = liveWeather || (plotProfile
+      ? Object.assign({}, plotProfile.weather, { source: 'loading', cached: false })
+      : { source: 'unavailable', soilStatus: 'Select a farmer shipment', condition: 'No pickup selected', advisory: 'Select a shipment to view pickup weather.', forecast: [] });
     const fallbackMetrics = selectedTrip
       ? window.MahaData.routeMetricsFallback(selectedTrip.plotLat, selectedTrip.plotLng, selectedTrip.millLat, selectedTrip.millLng)
       : (selectedMill && selectedMill.originLat != null && selectedMill.destLat != null
         ? window.MahaData.routeMetricsFallback(selectedMill.originLat, selectedMill.originLng, selectedMill.destLat, selectedMill.destLng)
-        : { roadKm: 28.4, transitMins: 78, formattedTime: '1h 18m', suggestedRatePerMt: 480 });
+        : { roadKm: null, transitMins: null, formattedTime: '—', suggestedRatePerMt: null });
     const metrics = selectedItem ? Object.assign({}, fallbackMetrics, {
       roadKm: selectedItem.distanceKm || fallbackMetrics.roadKm,
       transitMins: selectedItem.transitMins || fallbackMetrics.transitMins,
@@ -229,7 +211,6 @@ window.LogisticsPortal = (function () {
       source: selectedItem.routeSource || 'offline'
     }) : fallbackMetrics;
 
-    const suggestedTotalFare = selectedItem ? Math.round((selectedItem.quantityMt || 40) * metrics.suggestedRatePerMt) : 19200;
     const openTripCount = allShipments.filter(function (trip) { return trip.status === 'open'; }).length;
     const submittedQuotes = allShipments.reduce(function (total, trip) { return total + (trip.bids ? trip.bids.length : 0); }, 0);
 
@@ -328,8 +309,8 @@ window.LogisticsPortal = (function () {
       '    <div class="stats grid grid-cols-2 xl:grid-cols-4 gap-4 w-full logistics-summary">' +
       '      <article class="stat bg-base-100 border border-base-300"><span class="eyebrow">Open pickup requests</span><strong>' + openTripCount + '</strong><small>available to bid on</small></article>' +
       '      <article class="stat bg-base-100 border border-base-300"><span class="eyebrow">Quotes received</span><strong>' + submittedQuotes + '</strong><small>across listed trips</small></article>' +
-      '      <article class="stat bg-base-100 border border-base-300"><span class="eyebrow">Selected route</span><strong>' + metrics.roadKm + ' km</strong><small>estimated travel ' + metrics.formattedTime + '</small></article>' +
-      '      <article class="stat bg-base-100 border border-base-300"><span class="eyebrow">Pickup district</span><strong>' + plotProfile.district + '</strong><small>' + plotProfile.soilType + '</small></article>' +
+      '      <article class="stat bg-base-100 border border-base-300"><span class="eyebrow">Selected route</span><strong>' + (metrics.roadKm == null ? '—' : metrics.roadKm + ' km') + '</strong><small>' + (selectedItem ? 'estimated travel ' + metrics.formattedTime : 'Select a shipment') + '</small></article>' +
+      '      <article class="stat bg-base-100 border border-base-300"><span class="eyebrow">Pickup district</span><strong>' + escapeHtml(selectedTrip ? (selectedTrip.district || '—') : '—') + '</strong><small>' + escapeHtml(plotProfile ? plotProfile.soilType : 'Select a farmer shipment') + '</small></article>' +
       '    </div>' +
       '    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">' +
       '      <!-- Left 5 Cols: Trip Marketplace & Request Queue -->' +
@@ -379,21 +360,20 @@ window.LogisticsPortal = (function () {
       '              <span class="text-[11px] font-mono-num uppercase tracking-wider text-neutral-content font-bold">2. Dynamic Fare Bidding Engine</span>' +
       '              <h3 class="text-sm sm:text-base font-bold">Submit Transporter Freight Quote for ' + (selectedItem ? escapeHtml(selectedItem._id) : '') + '</h3>' +
       '            </div>' +
-      '            <span class="text-xs font-mono-num text-neutral-content/85">Suggested Benchmark: <strong class="text-neutral-content">₹' + metrics.suggestedRatePerMt + '/MT (₹' + suggestedTotalFare.toLocaleString('en-IN') + ')</strong></span>' +
       '          </div>' +
       '          <form onsubmit="window.LogisticsPortal.handleBidSubmit(event, \'' + (selectedItem ? escapeHtml(selectedItem._id) : '') + '\', \'' + (isMillSelected ? 'mill' : 'farmer') + '\')" class="p-5 space-y-4 text-xs sm:text-sm">' +
       '            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">' +
       '              <div>' +
       '                <label class="block text-xs font-semibold text-base-content/80 mb-1">Proposed Rate per Ton (₹/MT) *</label>' +
-      '                <input type="number" step="any" min="1" id="logistics-bid-rate" value="' + metrics.suggestedRatePerMt + '" oninput="window.LogisticsPortal.syncBidRate(\'rate\', ' + (selectedItem ? selectedItem.quantityMt : 40) + ')" required class="w-full px-3 py-2 rounded-lg border border-base-300 font-mono-num font-bold text-base-content focus:ring-2 focus:border-base-300 focus:outline-none" />' +
+      '                <input type="number" step="any" min="1" id="logistics-bid-rate" value="" required class="w-full px-3 py-2 rounded-lg border border-base-300 font-mono-num font-bold text-base-content focus:ring-2 focus:border-base-300 focus:outline-none" />' +
       '              </div>' +
       '              <div>' +
       '                <label class="block text-xs font-semibold text-base-content/80 mb-1">Proposed Total Journey Fare (₹) *</label>' +
-      '                <input type="number" step="any" min="1" max="100000000" id="logistics-bid-total" value="' + suggestedTotalFare + '" oninput="window.LogisticsPortal.syncBidRate(\'total\', ' + (selectedItem ? selectedItem.quantityMt : 40) + ')" required class="w-full px-3 py-2 rounded-lg border border-primary/40 bg-primary/10 font-mono-num font-extrabold text-primary focus:ring-2 focus:border-base-300 focus:outline-none" />' +
+      '                <input type="number" step="any" min="1" max="100000000" id="logistics-bid-total" value="" required class="w-full px-3 py-2 rounded-lg border border-primary/40 bg-primary/10 font-mono-num font-extrabold text-primary focus:ring-2 focus:border-base-300 focus:outline-none" />' +
       '              </div>' +
       '              <div>' +
       '                <label class="block text-xs font-semibold text-base-content/80 mb-1">Pickup Staging ETA (Hours) *</label>' +
-      '                <input type="number" step="any" min="0.1" max="720" id="logistics-bid-eta" value="2.0" required class="w-full px-3 py-2 rounded-lg border border-base-300 font-mono-num focus:ring-2 focus:border-base-300 focus:outline-none" />' +
+      '                <input type="number" step="any" min="0.1" max="720" id="logistics-bid-eta" value="" required class="w-full px-3 py-2 rounded-lg border border-base-300 font-mono-num focus:ring-2 focus:border-base-300 focus:outline-none" />' +
       '              </div>' +
       '            </div>' +
       '            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">' +
@@ -445,7 +425,7 @@ window.LogisticsPortal = (function () {
       '      <div class="px-5 py-4 bg-gradient-to-r from-primary/20 via-base-200 to-primary/20 flex flex-wrap items-center justify-between gap-3 text-base-content">' +
       '        <div>' +
       '          <span class="text-[11px] font-mono-num uppercase tracking-wider text-info font-bold">3. Pickup Plot Weather Integration &amp; 4-Day Field Forecast</span>' +
-      '          <h3 class="text-base sm:text-lg font-bold mt-0.5">Agro-Meteorological &amp; Black-Soil Trafficability Telemetry — ' + plotProfile.district + ' (' + plotProfile.soilType + ')</h3>' +
+      '          <h3 class="text-base sm:text-lg font-bold mt-0.5">Agro-Meteorological &amp; Black-Soil Trafficability Telemetry — ' + escapeHtml(plotProfile ? plotProfile.district + ' (' + plotProfile.soilType + ')' : 'Select a farmer shipment') + '</h3>' +
       '        </div>' +
       '        <span class="flex items-center gap-2"><span class="px-3 py-1 rounded-full text-xs font-bold bg-primary text-primary-content border border-primary/40">' + escapeHtml(weather.source === 'unavailable' ? 'Unavailable' : weather.soilStatus) + '</span>' + sourceBadge(weather.source, weather.stale, !liveWeather, 'Weather') + '</span>' +
       '      </div>' +
@@ -503,16 +483,18 @@ window.LogisticsPortal = (function () {
         plotLabel: selectedMill.originAddress.split(',')[0],
         millLabel: selectedMill.destinationAddress.split(',')[0]
       });
+    } else {
+      window.MapEngine.renderCorridorMap('logistics-interactive-map', { empty: true });
     }
 
-    if (!weatherByPlot.has(plotProfile.id)) loadWeather(plotProfile, container, true);
+    if (plotProfile && !weatherByPlot.has(plotProfile.id)) loadWeather(plotProfile, container, true);
     if (!weatherRefreshTimer) weatherRefreshTimer = setInterval(function () {
       const currentState = window.AppStore.getState();
       const currentTrip = currentState.trips.find(function (trip) { return trip.tripId === currentState.selectedLogisticsTripId; });
       const currentPlot = window.MahaData.PLOT_LOCATIONS.find(function (plot) {
         return plot.id === (currentTrip && currentTrip.plotId) || plot.district === (currentTrip && currentTrip.district);
-      }) || window.MahaData.PLOT_LOCATIONS[0];
-      loadWeather(currentPlot, document.getElementById('app-root'), true);
+      });
+      if (currentPlot) loadWeather(currentPlot, document.getElementById('app-root'), true);
     }, 30 * 60 * 1000);
   }
 
@@ -523,7 +505,6 @@ window.LogisticsPortal = (function () {
     selectTrip: selectTrip,
     selectMillShipment: selectMillShipment,
     markMillInTransit: markMillInTransit,
-    syncBidRate: syncBidRate,
     handleBidSubmit: handleBidSubmit
   };
 })();

@@ -333,7 +333,8 @@
                     if (!me.millId) {
                         panel.hidden = false;
                         const mills = await fetch('/api/mills').then(r => { if (!r.ok) throw new Error('Could not load mills'); return r.json(); });
-                        mills.forEach(m => { const option = document.createElement('option'); option.value = m.id; option.textContent = m.name + ' · ' + m.district; select.append(option); });
+                        const grouped = mills.reduce((groups, mill) => { (groups[mill.district] ||= []).push(mill); return groups; }, {});
+                        Object.keys(grouped).sort().forEach(district => { const group = document.createElement('optgroup'); group.label = district; grouped[district].sort((a, b) => a.name.localeCompare(b.name)).forEach(m => { const option = document.createElement('option'); option.value = m.id; option.textContent = m.name + ' · ' + m.district; group.append(option); }); select.append(group); });
                     }
                     reset.hidden = !(me.demoMode && me.email === 'demo-mill@invalid.local');
                     const tripSelect = document.getElementById('wb-trip-selector');
