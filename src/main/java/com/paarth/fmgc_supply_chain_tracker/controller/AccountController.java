@@ -1,10 +1,12 @@
 package com.paarth.fmgc_supply_chain_tracker.controller;
 
+import com.paarth.fmgc_supply_chain_tracker.config.SecurityConfig;
 import com.paarth.fmgc_supply_chain_tracker.entity.AppUser;
 import com.paarth.fmgc_supply_chain_tracker.service.AccountService;
 import com.paarth.fmgc_supply_chain_tracker.service.ProfileService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -15,6 +17,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
@@ -37,12 +40,15 @@ public class AccountController {
     private final AccountService accounts;
     private final ProfileService profiles;
     private final AuthenticationManager authenticationManager;
+    private final ObjectProvider<ClientRegistrationRepository> registrations;
     private final HttpSessionSecurityContextRepository securityContexts = new HttpSessionSecurityContextRepository();
 
-    public AccountController(AccountService accounts, ProfileService profiles, AuthenticationManager authenticationManager) {
+    public AccountController(AccountService accounts, ProfileService profiles, AuthenticationManager authenticationManager,
+                             ObjectProvider<ClientRegistrationRepository> registrations) {
         this.accounts = accounts;
         this.profiles = profiles;
         this.authenticationManager = authenticationManager;
+        this.registrations = registrations;
     }
 
     @PostMapping("/register")
@@ -91,6 +97,11 @@ public class AccountController {
         if (selectedRole == null) {
             redirect.addFlashAttribute("signupNotice", "Choose an account type before continuing.");
             return "redirect:/signup";
+        }
+        if (!SecurityConfig.isGoogleConfigured(registrations.getIfAvailable())) {
+            redirect.addFlashAttribute("signupError", "Google sign-in is not configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.");
+            redirect.addAttribute("role", selectedRole);
+            return "redirect:/signup/details";
         }
         request.getSession(true).setAttribute(PENDING_SIGNUP_ROLE, selectedRole);
         return "redirect:/oauth2/authorization/google";

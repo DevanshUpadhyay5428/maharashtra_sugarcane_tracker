@@ -185,7 +185,7 @@ public class SecurityConfig {
                         .logoutSuccessUrl("/login?logout")
                         .permitAll());
 
-        if (registrations.getIfAvailable() != null) {
+        if (isGoogleConfigured(registrations.getIfAvailable())) {
             http.oauth2Login(oauth -> oauth
                     .loginPage("/login")
                     .userInfoEndpoint(userInfo -> userInfo.userService(googleUserService))
@@ -193,6 +193,16 @@ public class SecurityConfig {
                     .failureHandler(googleFailureHandler()));
         }
         return http.build();
+    }
+
+    public static boolean isGoogleConfigured(ClientRegistrationRepository registrations) {
+        if (registrations == null) return false;
+        var google = registrations.findByRegistrationId("google");
+        if (google == null) return false;
+        String clientId = google.getClientId();
+        String clientSecret = google.getClientSecret();
+        return clientId != null && !clientId.isBlank() && !clientId.startsWith("replace-with-")
+                && clientSecret != null && !clientSecret.isBlank() && !clientSecret.startsWith("replace-with-");
     }
 
     private static String pendingSignupRole() {
