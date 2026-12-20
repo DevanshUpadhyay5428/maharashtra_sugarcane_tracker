@@ -8,6 +8,7 @@ import org.springframework.ui.Model;
 import org.springframework.security.core.Authentication;
 import com.paarth.fmgc_supply_chain_tracker.service.FarmerPayoutService;
 import com.paarth.fmgc_supply_chain_tracker.service.ProfileService;
+import com.paarth.fmgc_supply_chain_tracker.config.SecurityConfig;
 import com.paarth.fmgc_supply_chain_tracker.entity.AppUser;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -46,7 +47,7 @@ public class PageController {
 
     @GetMapping("/login")
     public String login(Model model) {
-        model.addAttribute("googleSignInEnabled", registrations.getIfAvailable() != null);
+        model.addAttribute("googleSignInEnabled", SecurityConfig.isGoogleConfigured(registrations.getIfAvailable()));
         return "login";
     }
 
@@ -63,7 +64,7 @@ public class PageController {
         if (selected == null) return "redirect:/signup";
         model.addAttribute("role", selected.name());
         model.addAttribute("roleLabel", roleLabel(selected));
-        model.addAttribute("googleSignInEnabled", registrations.getIfAvailable() != null);
+        model.addAttribute("googleSignInEnabled", SecurityConfig.isGoogleConfigured(registrations.getIfAvailable()));
         return "signup-details";
     }
 

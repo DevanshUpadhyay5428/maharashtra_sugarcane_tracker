@@ -2,6 +2,7 @@ package com.paarth.fmgc_supply_chain_tracker;
 
 import com.paarth.fmgc_supply_chain_tracker.entity.Bid;
 import com.paarth.fmgc_supply_chain_tracker.entity.Trip;
+import com.paarth.fmgc_supply_chain_tracker.service.RouteService;
 import com.paarth.fmgc_supply_chain_tracker.service.TripPassPdfService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +11,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import tools.jackson.databind.ObjectMapper;
@@ -30,6 +32,9 @@ class TripPassPdfTests {
 
     @Autowired
     MockMvc mockMvc;
+
+    @MockitoBean
+    RouteService routeService;
 
     private final ObjectMapper mapper = new ObjectMapper();
 
@@ -64,6 +69,9 @@ class TripPassPdfTests {
 
     @Test
     void endpointStreamsPdfOnlyToAuthorizedParticipants() throws Exception {
+        org.mockito.Mockito.when(routeService.getRoute(org.mockito.ArgumentMatchers.anyDouble(), org.mockito.ArgumentMatchers.anyDouble(), org.mockito.ArgumentMatchers.anyDouble(), org.mockito.ArgumentMatchers.anyDouble()))
+                .thenReturn(new RouteService.RouteResponse(18.5, 32, new RouteService.GeoJsonLineString("LineString", java.util.List.of()), "estimate", false, false, "2026-12-20T00:00:00Z"));
+
         MockHttpSession ownerSession = (MockHttpSession) mockMvc.perform(post("/register")
                         .with(csrf())
                         .with(r -> { r.setRemoteAddr("10.30.0.1"); return r; })
