@@ -5,7 +5,7 @@ flowchart LR
   Browser[Thymeleaf pages + plain JavaScript] --> Sec[Spring Security 6 / form login / Google OAuth2]
   Sec --> API[Spring MVC REST APIs + SSE]
   API --> JPA[Spring Data JPA]
-  JPA --> SQLite[(SQLite)]
+  JPA --> PostgreSQL[(PostgreSQL)]
   Schedule[Daily NOAA CPC ENSO ingestion] --> API
   Weather[OpenWeather] <--> API
   ORS[OpenRouteService] <--> API

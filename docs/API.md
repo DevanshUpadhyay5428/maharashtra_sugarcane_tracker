@@ -35,7 +35,7 @@ All protected calls use the signed-in session cookie. Browser POST/PUT/PATCH/DEL
 
 ## Manual smoke test
 
-1. Start with `SPRING_PROFILES_ACTIVE=demo` and the three demo password environment variables documented in the README.
+1. Start with `SPRING_PROFILES_ACTIVE=demo,postgres` and the three demo password environment variables documented in the README.
 2. Sign in at `/login` with the matching demo email and password; use the page's CSRF-protected forms.
 3. Select a mill, create/award a trip, mark harvest, move it in transit as the winning transporter, then record the arrival and lab values in the linked mill weighbridge.
 4. Read `/api/trips`, `/api/trips/{id}/history`, `/api/alerts`, and `/api/mill/weighbridge` in each role session to confirm scope and transitions.
