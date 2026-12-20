@@ -5,7 +5,7 @@ sequenceDiagram
   actor Farmer
   participant UI as Thymeleaf Farmer Portal
   participant API as Spring REST API
-  participant DB as SQLite/JPA
+  participant DB as PostgreSQL/JPA
   actor Transporter
   actor Mill
   Farmer->>UI: Create harvest and transport request

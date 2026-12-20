@@ -4,8 +4,10 @@ services:
     ports:
       - "8080:8080"
     environment:
-      # SQLite default; PostgreSQL uses docker-compose.postgres.yml with google,postgres.
-      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-google,sqlite}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-google,postgres}
+      DB_URL: ${DB_URL:-jdbc:postgresql://db:5432/${POSTGRES_DB:-tracker}}
+      DB_USERNAME: ${DB_USERNAME:-${POSTGRES_USER:-tracker}}
+      DB_PASSWORD: ${DB_PASSWORD:-${POSTGRES_PASSWORD:?POSTGRES_PASSWORD or DB_PASSWORD is required}}
       OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY:-}
       OPENROUTESERVICE_API_KEY: ${OPENROUTESERVICE_API_KEY:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
@@ -14,7 +16,23 @@ services:
       DEMO_FARMER_PASSWORD: ${DEMO_FARMER_PASSWORD:-}
       DEMO_LOGISTICS_PASSWORD: ${DEMO_LOGISTICS_PASSWORD:-}
       DEMO_MILL_PASSWORD: ${DEMO_MILL_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-tracker}
+      POSTGRES_USER: ${POSTGRES_USER:-${DB_USERNAME:-tracker}}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-${DB_PASSWORD:?POSTGRES_PASSWORD or DB_PASSWORD is required}}
     volumes:
-      - tracker-data:/data
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
 volumes:
-  tracker-data:
+  postgres-data:

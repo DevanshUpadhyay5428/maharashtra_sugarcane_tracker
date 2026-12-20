@@ -18,7 +18,7 @@ This unified project consolidates the capabilities of the previous iterations in
 2. **Advanced UI Design System & Database Persistence** (from `fmcg-supply-chain-tracker`):
    - **Dark / Light Theme Toggle** with persistent CSS variables (`app.css`, `theme.js`).
    - **Interactive DSA Corridor Route Tracker** (`/route-tracker`, `route-tracker.html`) rendering connected linked-list nodes with live disruption triggers and reroute animations.
-   - **Persistent Relational Storage**: SQLite file database (`sugarcane-supplychain.db`) with Spring Data JPA.
+   - **Persistent Relational Storage**: PostgreSQL with Spring Data JPA.
    - **Multi-Role Portals & Operations Register**: Dedicated Farmer, Logistics, and Mill Operator workspaces, Shipments register (`/shipments`), Registered Hub Locations (`/locations`), and Climate Risk Alerts (`/alerts`).
 
 ---
@@ -31,7 +31,6 @@ sugarcane-supplychain-tracker/
 ├── run.bat                                      # 1-Click Windows Command Prompt launcher
 ├── run.ps1                                      # 1-Click PowerShell launcher
 ├── mvnw / mvnw.cmd                              # Maven Wrapper scripts
-├── sugarcane-supplychain.db                     # SQLite persistent relational database
 ├── index.html                                   # Instant Offline SPA / Presentation Shell
 ├── README.md                                    # Comprehensive Project Documentation
 │
@@ -52,10 +51,10 @@ sugarcane-supplychain-tracker/
 │       ├── config/                              # SecurityConfig (BCrypt), CorsConfig, DataInitializer
 │       ├── controller/                          # PageController, AccountController, MillProduction, etc.
 │       ├── entity/                              # JPA Entities (AppUser, SugarcaneShipment, MillProduction)
-│       └── repository/                          # Spring Data JPA SQLite Repositories
+│       └── repository/                          # Spring Data JPA repositories
 │
 ├── src/main/resources/
-│   ├── application.properties                   # SQLite & JPA configuration
+│   ├── application.properties                   # PostgreSQL & JPA configuration
 │   ├── analytics/historical-data.json          # Historical climate & production dataset
 │   ├── static/                                  # Static Web Assets (CSS, JS, SVG Maps)
 │   │   ├── css/                                 # app.css (Theme system), portal-components.css, main.css
@@ -92,8 +91,8 @@ $$\text{Satara Sugar Hub} \longrightarrow \text{Pune Warehouse} \longrightarrow 
 
 The project targets **Java 25 LTS**. Install a JDK 25 distribution and make it active as `JAVA_HOME` (or use a Java version manager that reads `.java-version`) before running the Maven Wrapper, Windows launchers, or tests. CI and the Docker build/runtime images use Eclipse Temurin 25. For VS Code, open this project directory (the folder containing `pom.xml`) as the workspace root; its Java settings automatically import/update the Maven project. After changing JDKs, run **Java: Clean Java Language Server Workspace** from the Command Palette and reload the window if stale diagnostics remain.
 
-### Mode 1: Full-Stack Spring Boot + SQLite
-Run the authenticated Spring Boot stack with BCrypt user authentication and SQLite persistence. The Windows launchers run this same application:
+### Mode 1: Full-Stack Spring Boot + PostgreSQL
+Run the authenticated Spring Boot stack with BCrypt user authentication and PostgreSQL persistence. The Windows launchers run this same application:
 ```powershell
 # PowerShell
 .\run.ps1
@@ -108,6 +107,7 @@ Run the authenticated Spring Boot stack with BCrypt user authentication and SQLi
 
 The application reads these provider and sign-in variables:
 
+- `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` — PostgreSQL connection.
 - `OPENWEATHER_API_KEY` — live weather.
 - `OPENROUTESERVICE_API_KEY` — heavy-goods-vehicle routing.
 - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` — Google sign-in.
@@ -121,6 +121,9 @@ $env:OPENWEATHER_API_KEY = "your-openweather-key"
 $env:OPENROUTESERVICE_API_KEY = "your-openrouteservice-key"
 $env:GOOGLE_CLIENT_ID = "your-google-client-id"
 $env:GOOGLE_CLIENT_SECRET = "your-google-client-secret"
+$env:DB_URL = "jdbc:postgresql://localhost:5432/tracker"
+$env:DB_USERNAME = "tracker"
+$env:DB_PASSWORD = "your-database-password"
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -131,12 +134,17 @@ export OPENWEATHER_API_KEY="your-openweather-key"
 export OPENROUTESERVICE_API_KEY="your-openrouteservice-key"
 export GOOGLE_CLIENT_ID="your-google-client-id"
 export GOOGLE_CLIENT_SECRET="your-google-client-secret"
+export DB_URL="jdbc:postgresql://localhost:5432/tracker"
+export DB_USERNAME="tracker"
+export DB_PASSWORD="your-database-password"
 ./mvnw spring-boot:run
 ```
 
+PostgreSQL is the default Spring profile. Set `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` before starting the application. For Docker Compose, set `POSTGRES_PASSWORD` and run `docker compose up --build`; the compose file starts PostgreSQL and the application.
+
 Spring Boot also reads `./config/application.properties` from the working directory. Copy `config/application.properties.example` to that local filename to configure provider keys there; the real file is ignored by Git. For Google sign-in, `application-google.properties` optionally imports `./.google-oauth.properties` from the project root. Keep that filename and copy `.google-oauth.properties.example` as a starting point. The examples contain placeholders only.
 
-The SQLite database (`sugarcane-supplychain.db`) is created on first run and contains user data; it must never be committed or included in a ZIP. Missing provider keys produce clear unavailable responses for weather and routing; provider keys remain server-side.
+PostgreSQL stores user and workflow data. The default profile requires the three database connection variables above. Missing provider keys produce clear unavailable responses for weather and routing; provider keys remain server-side.
 
 Never commit or ZIP real API keys, OAuth credentials, local configuration files, or the database. Rotate any credentials that have already been shared.
 
@@ -146,7 +154,7 @@ The Spring Boot portals can use OpenWeather's current-weather and 5-day forecast
 
 ### Persisted portal workflows and live updates
 
-The authenticated Spring portals use SQLite-backed trips, bids, weighbridge batches, mill ledger rows, and the logged-in session profile. Demo workflow rows are seeded only in the `demo` profile; the normal profile has no demo workflow rows. Demo account passwords are required through `DEMO_FARMER_PASSWORD`, `DEMO_LOGISTICS_PASSWORD`, and `DEMO_MILL_PASSWORD`. `/api/demo/reset` is restricted to the dedicated demo mill account. The portals receive bid, award, trip, weighbridge, and alert updates over SSE, with 20-second polling when SSE is unavailable. Weather alerts use a 10 mm rain warning, 25 mm severe threshold, and 45 km/h wind threshold.
+The authenticated Spring portals use PostgreSQL-backed trips, bids, weighbridge batches, mill ledger rows, and the logged-in session profile. Demo workflow rows are seeded only in the `demo` profile; activate it together with `postgres` (for example, `SPRING_PROFILES_ACTIVE=demo,postgres`). Demo account passwords are required through `DEMO_FARMER_PASSWORD`, `DEMO_LOGISTICS_PASSWORD`, and `DEMO_MILL_PASSWORD`. `/api/demo/reset` is restricted to the dedicated demo mill account. The portals receive bid, award, trip, weighbridge, and alert updates over SSE, with 20-second polling when SSE is unavailable. Weather alerts use a 10 mm rain warning, 25 mm severe threshold, and 45 km/h wind threshold.
 
 Freshness and transit pricing are controlled by the `pricing_policy` row. The seeded illustrative defaults are 12 fresh hours, 24 grace hours, 48 stale hours, a ₹50/MT fresh bonus, ₹10/MT per hour beyond grace, and a ₹300/MT penalty cap. The informational cane-loss estimate is 1.5% per 24 hours. These defaults are illustrative; calibrate them with mill or VSI data. The server calculates `Δt = arrival − harvest` (using dispatch time only when harvest time was not recorded) and applies an additive per-MT adjustment: statutory FRP + lab quality adjustment + freshness adjustment, with the statutory floor applied. This is an additive model; the paper's Eq. (3), `P = Wnet × R_FRP × A(Q, Δt)`, is multiplicative and its text must be aligned with the implementation before claiming parity.
 
@@ -190,7 +198,7 @@ erDiagram
 
 ### Container deployment
 
-Build and launch with `docker compose up --build`. Configure `OPENWEATHER_API_KEY`, `OPENROUTESERVICE_API_KEY`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` in the host environment. Keep `SPRING_PROFILES_ACTIVE=google` for normal sign-in. To use the demo profile, set `SPRING_PROFILES_ACTIVE=demo` and provide `DEMO_FARMER_PASSWORD`, `DEMO_LOGISTICS_PASSWORD`, and `DEMO_MILL_PASSWORD`; no demo password is committed. SQLite persists in the `tracker-data` volume. The container health check calls public `/api/info`. Hosts such as Render, Railway or Fly can run the container; GitHub Pages can serve only the static prototype, not Spring Boot or SQLite.
+Build and launch with `POSTGRES_PASSWORD` set, then run `docker compose up --build`. Configure `OPENWEATHER_API_KEY`, `OPENROUTESERVICE_API_KEY`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` in the host environment. PostgreSQL persists in the `postgres-data` volume. For the demo profile, set `SPRING_PROFILES_ACTIVE=demo,postgres` and provide `DEMO_FARMER_PASSWORD`, `DEMO_LOGISTICS_PASSWORD`, and `DEMO_MILL_PASSWORD`; no demo password is committed. The container health check calls public `/api/info`. Hosts such as Render, Railway or Fly can run the container with PostgreSQL connection variables; GitHub Pages can serve only the static prototype.
 
 The screenshot tool is isolated under `tools/screenshots`; instructions and figure captions are in [docs/screenshots/README.md](docs/screenshots/README.md).
 

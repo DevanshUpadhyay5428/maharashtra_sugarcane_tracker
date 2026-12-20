@@ -12,8 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf 
 COPY --from=build /build/target/*.jar /app/app.jar
 USER 10001
 EXPOSE 8080
-# PostgreSQL deployments should set SPRING_PROFILES_ACTIVE=google,postgres and
-# DB_URL, DB_USER, DB_PASSWORD at runtime. SQLite remains the image default.
-ENV SPRING_DATASOURCE_URL=jdbc:sqlite:/data/sugarcane-supplychain.db
+# PostgreSQL connection settings are supplied through the active profile and
+# DB_URL, DB_USERNAME, and DB_PASSWORD environment variables.
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 CMD curl -fsS http://localhost:8080/api/info || exit 1
