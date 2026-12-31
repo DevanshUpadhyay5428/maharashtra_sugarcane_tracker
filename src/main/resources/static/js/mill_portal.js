@@ -58,6 +58,9 @@ window.MillPortal = (function () {
     if (arrivalEl) arrivalEl.value = new Date().toISOString().slice(0, 16);
 
     recalculateLivePricing();
+    if (trip.farmerId) {
+      lookupFarmerPayment(trip.farmerId, null, trip.tripId);
+    }
     if (window.AppUI) {
       window.AppUI.showToast(
         'Loaded Trip ' + trip.tripId + ' onto Weighbridge',
@@ -203,6 +206,9 @@ window.MillPortal = (function () {
         }
         renderConfirmedBatches();
         resetWeighbridgeForm();
+        if (logged.farmerId) {
+          lookupFarmerPayment(logged.farmerId, logged.totalPayableInr, logged.batchId, true);
+        }
         if (statusEl) {
           statusEl.hidden = false;
           statusEl.textContent = 'Confirmed batch ' + logged.batchId + ': ₹' + Number(logged.totalPayableInr || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' saved to Database & Excel.';
@@ -234,11 +240,14 @@ window.MillPortal = (function () {
     const esc = v => String(v ?? '—').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const rows = window.AppStore.getState().weighbridgeBatches || [];
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-base-content/75">No confirmed payouts yet.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-base-content/75">No confirmed payouts yet.</td></tr>';
       return;
     }
     tbody.innerHTML = rows.map(b => {
       const dateStr = (b.confirmedAt || b.arrivedAt || b.timestamp) ? new Date(b.confirmedAt || b.arrivedAt || b.timestamp).toLocaleDateString('en-IN') : '—';
+      const actionCell = b.farmerId
+        ? '<button type="button" class="btn btn-outline btn-xs" data-farmer-id="' + esc(b.farmerId) + '" data-amount="' + esc(b.totalPayableInr ?? '') + '" data-batch-id="' + esc(b.batchId) + '" onclick="window.MillPortal.viewBatchUpi(this)">View UPI / QR</button>'
+        : '<span class="opacity-60">—</span>';
       return '<tr>' +
         '<td class="font-mono-num font-semibold">' + esc(b.batchId) + '</td>' +
         '<td class="font-mono-num">' + esc(b.farmerId || '—') + '</td>' +
@@ -247,8 +256,107 @@ window.MillPortal = (function () {
         '<td class="font-mono-num">' + esc(dateStr) + '</td>' +
         '<td class="font-mono-num">₹' + Number(b.finalRatePerMt || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td>' +
         '<td class="font-mono-num font-bold text-primary">₹' + Number(b.totalPayableInr || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td>' +
+        '<td>' + actionCell + '</td>' +
         '</tr>';
     }).join('');
+  }
+
+  function escHtml(v) {
+    return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  async function lookupFarmerPayment(farmerId, amountInr, refLabel, scrollIntoView) {
+    const card = document.getElementById('wb-farmer-upi-card');
+    const metaEl = document.getElementById('wb-upi-farmer-meta');
+    const amountEl = document.getElementById('wb-upi-amount-badge');
+    const bodyEl = document.getElementById('wb-upi-body');
+    const id = String(farmerId || '').trim();
+    if (!card || !bodyEl) return;
+    if (!id) {
+      card.hidden = true;
+      return;
+    }
+    card.hidden = false;
+    if (metaEl) metaEl.textContent = (refLabel ? refLabel + ' · ' : '') + 'Farmer ID: ' + id;
+    if (amountEl) {
+      const numericAmt = Number(amountInr);
+      amountEl.textContent = (amountInr != null && amountInr !== '' && Number.isFinite(numericAmt) && numericAmt > 0)
+        ? '₹' + numericAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : '';
+    }
+    bodyEl.textContent = 'Looking up farmer UPI details…';
+    try {
+      const resp = await fetch('/api/mill/weighbridge/farmer-payment?farmerId=' + encodeURIComponent(id), { cache: 'no-store', headers: { Accept: 'application/json' } });
+      if (!resp.ok) throw new Error('Could not load farmer UPI details.');
+      const info = await resp.json();
+      if (!info.found) {
+        bodyEl.innerHTML = '<p class="text-warning text-xs">No registered farmer account matched Farmer ID <strong class="font-mono-num">' + escHtml(id) + '</strong>.</p>';
+        return;
+      }
+      if (metaEl) {
+        metaEl.textContent = (refLabel ? refLabel + ' · ' : '') + (info.farmerName || 'Farmer') + ' (' + info.farmerId + ')';
+      }
+      if (!info.upiId && !info.hasUpiQr) {
+        bodyEl.innerHTML = '<p class="text-base-content/75 text-xs">This farmer has not added a UPI ID or QR code in their Overview profile yet.</p>';
+        return;
+      }
+      const numericAmt = Number(amountInr);
+      const hasAmt = amountInr != null && amountInr !== '' && Number.isFinite(numericAmt) && numericAmt > 0;
+      const upiLink = info.upiId
+        ? 'upi://pay?pa=' + encodeURIComponent(info.upiId) + '&pn=' + encodeURIComponent(info.farmerName || 'Farmer') + (hasAmt ? '&am=' + encodeURIComponent(numericAmt.toFixed(2)) : '') + '&cu=INR'
+        : '';
+      const qrBlock = info.hasUpiQr && info.qrUrl
+        ? '<div class="p-2 bg-white border border-base-300 shrink-0"><img src="' + escHtml(info.qrUrl) + '" alt="Farmer UPI QR code" class="w-32 h-32 object-contain" /></div>'
+        : '<div class="w-32 h-32 border border-dashed border-base-300 bg-base-200 grid place-items-center text-center text-[11px] opacity-75 p-2 shrink-0">No QR uploaded</div>';
+      const upiBlock = info.upiId
+        ? '<div class="space-y-1.5">' +
+            '<div class="text-[11px] uppercase tracking-wider opacity-70 font-semibold">UPI ID</div>' +
+            '<div class="font-mono-num font-bold text-sm text-primary break-all">' + escHtml(info.upiId) + '</div>' +
+            '<div class="flex flex-wrap gap-2 pt-1">' +
+              '<button type="button" class="btn btn-outline btn-xs" data-upi-id="' + escHtml(info.upiId) + '" onclick="window.MillPortal.copyFarmerUpi(this)">Copy UPI ID</button>' +
+              '<a class="btn btn-primary btn-xs" href="' + escHtml(upiLink) + '">Open UPI App</a>' +
+            '</div>' +
+          '</div>'
+        : '<div class="text-xs opacity-75">No UPI ID text added (scan QR code to pay).</div>';
+      bodyEl.innerHTML = '<div class="flex flex-wrap items-center gap-4">' + qrBlock + '<div class="min-w-0 flex-1">' + upiBlock + '</div></div>';
+      if (scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } catch (err) {
+      bodyEl.innerHTML = '<p class="text-error text-xs">' + escHtml(err.message || 'Could not load farmer UPI details.') + '</p>';
+    }
+  }
+
+  function lookupFarmerPaymentFromInput() {
+    const idEl = document.getElementById('wb-farmer-id');
+    const payoutEl = document.getElementById('res-total-payout');
+    const rawAmt = payoutEl ? payoutEl.textContent.replace(/[^0-9.]/g, '') : '';
+    lookupFarmerPayment(idEl ? idEl.value : '', rawAmt, 'Preview', false);
+  }
+
+  function viewBatchUpi(btn) {
+    if (!btn) return;
+    lookupFarmerPayment(btn.dataset.farmerId, btn.dataset.amount, btn.dataset.batchId, true);
+  }
+
+  async function copyFarmerUpi(btn) {
+    const upi = btn && btn.dataset ? btn.dataset.upiId : '';
+    if (!upi) return;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(upi);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = upi;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = orig; }, 1800);
+    } catch (_) {}
   }
 
   // Mass Balance Auto-Estimator & Inline Editor
@@ -765,6 +873,10 @@ window.MillPortal = (function () {
     handleWeighbridgeSubmit: handleWeighbridgeSubmit,
     resetWeighbridgeForm: resetWeighbridgeForm,
     renderConfirmedBatches: renderConfirmedBatches,
+    lookupFarmerPayment: lookupFarmerPayment,
+    lookupFarmerPaymentFromInput: lookupFarmerPaymentFromInput,
+    viewBatchUpi: viewBatchUpi,
+    copyFarmerUpi: copyFarmerUpi,
     autoEstimateOutputsFromCane: autoEstimateOutputsFromCane,
     populateMassBalanceFormForYear: populateMassBalanceFormForYear,
     handleMassBalanceSubmit: handleMassBalanceSubmit,

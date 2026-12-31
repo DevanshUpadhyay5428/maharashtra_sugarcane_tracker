@@ -4,6 +4,98 @@
     const cancelBtn = document.querySelector('[data-cancel-mobile-form]');
     const avatarInput = document.getElementById('profile-avatar-input');
     const avatarError = document.querySelector('[data-avatar-error]');
+    const upiForm = document.querySelector('[data-upi-form]');
+    const toggleUpiBtn = document.querySelector('[data-toggle-upi-form]');
+    const cancelUpiBtn = document.querySelector('[data-cancel-upi-form]');
+    const copyUpiBtn = document.querySelector('[data-copy-upi-id]');
+    const upiQrInput = document.getElementById('profile-upi-qr-input');
+    const upiQrError = document.querySelector('[data-upi-qr-error]');
+
+    if (toggleUpiBtn && upiForm) {
+        toggleUpiBtn.addEventListener('click', () => {
+            upiForm.hidden = !upiForm.hidden;
+            if (!upiForm.hidden) {
+                upiForm.querySelector('input[name="upiId"]')?.focus();
+            }
+        });
+    }
+
+    if (cancelUpiBtn && upiForm) {
+        cancelUpiBtn.addEventListener('click', () => {
+            upiForm.hidden = true;
+        });
+    }
+
+    if (copyUpiBtn) {
+        copyUpiBtn.addEventListener('click', async () => {
+            const upi = copyUpiBtn.dataset.upiId || '';
+            if (!upi) return;
+            try {
+                if (navigator.clipboard?.writeText) {
+                    await navigator.clipboard.writeText(upi);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = upi;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    ta.remove();
+                }
+                const orig = copyUpiBtn.textContent;
+                copyUpiBtn.textContent = 'Copied!';
+                setTimeout(() => { copyUpiBtn.textContent = orig; }, 1800);
+            } catch (_) {}
+        });
+    }
+
+    if (upiQrInput) {
+        upiQrInput.addEventListener('change', async () => {
+            const file = upiQrInput.files && upiQrInput.files[0];
+            if (!file) return;
+            if (upiQrError) {
+                upiQrError.hidden = true;
+                upiQrError.textContent = '';
+            }
+            if (file.size > 2 * 1024 * 1024) {
+                if (upiQrError) {
+                    upiQrError.textContent = 'UPI QR code image must be 2 MB or smaller.';
+                    upiQrError.hidden = false;
+                }
+                upiQrInput.value = '';
+                return;
+            }
+            const csrf = document.querySelector('meta[name="_csrf"]')?.content;
+            const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+            const body = new FormData();
+            body.append('qrCode', file);
+            try {
+                const headers = { Accept: 'application/json' };
+                if (csrf && csrfHeader) headers[csrfHeader] = csrf;
+                const response = await fetch('/dashboard/profile/upi-qr', {
+                    method: 'POST',
+                    headers,
+                    body
+                });
+                if (!response.ok) {
+                    let message = 'Could not upload UPI QR code.';
+                    try {
+                        const err = await response.json();
+                        if (err && err.message) message = err.message;
+                    } catch (_) {}
+                    throw new Error(message);
+                }
+                window.location.reload();
+            } catch (err) {
+                if (upiQrError) {
+                    upiQrError.textContent = err.message || 'Could not upload UPI QR code.';
+                    upiQrError.hidden = false;
+                }
+                upiQrInput.value = '';
+            }
+        });
+    }
 
     if (toggleBtn && mobileForm) {
         toggleBtn.addEventListener('click', () => {

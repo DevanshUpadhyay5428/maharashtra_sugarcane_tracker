@@ -42,7 +42,7 @@ public class ProfileService {
         String name = user.getDisplayName();
         name = name == null || name.isBlank() ? user.getEmail() : name.trim();
         return new ProfileView(name, user.getEmail(), roleLabel, initials(name), details, user.getRole().name(),
-                user.getMobileNumber(), user.hasAvatar());
+                user.getMobileNumber(), user.hasAvatar(), user.getUpiId(), user.hasUpiQr());
     }
 
     public AppUser currentUser(Authentication authentication) {
@@ -136,6 +136,75 @@ public class ProfileService {
         return Optional.of(new AvatarPayload(user.getAvatarData(), user.getAvatarContentType()));
     }
 
+    public String updateUpiId(Authentication authentication, String upiId) {
+        AppUser user = currentUser(authentication);
+        if (user == null) throw new IllegalStateException("Signed-in account has no application profile");
+        if (user.getRole() != AppUser.Role.FARMER) {
+            throw new IllegalArgumentException("UPI payment details are only available for farmer accounts.");
+        }
+        String trimmed = upiId == null ? "" : upiId.trim();
+        if (trimmed.isEmpty() || trimmed.length() > 120 || !trimmed.matches("^[a-zA-Z0-9._-]{2,64}@[a-zA-Z0-9.-]{2,40}$")) {
+            throw new IllegalArgumentException("Enter a valid UPI ID (for example: name@okaxis or 9876543210@upi).");
+        }
+        user.setUpiId(trimmed);
+        users.save(user);
+        return trimmed;
+    }
+
+    public void updateUpiQr(Authentication authentication, byte[] data) {
+        AppUser user = currentUser(authentication);
+        if (user == null) throw new IllegalStateException("Signed-in account has no application profile");
+        if (user.getRole() != AppUser.Role.FARMER) {
+            throw new IllegalArgumentException("UPI QR upload is only available for farmer accounts.");
+        }
+        if (data == null || data.length == 0) {
+            throw new IllegalArgumentException("Select a QR code image file to upload.");
+        }
+        if (data.length > MAX_AVATAR_BYTES) {
+            throw new IllegalArgumentException("UPI QR code image must be 2 MB or smaller.");
+        }
+        String contentType = detectImageContentType(data);
+        if (contentType == null) {
+            throw new IllegalArgumentException("Upload a valid PNG, JPEG, or WebP QR code image.");
+        }
+        user.setUpiQrData(data);
+        user.setUpiQrContentType(contentType);
+        users.save(user);
+    }
+
+    public void removeUpiQr(Authentication authentication) {
+        AppUser user = currentUser(authentication);
+        if (user == null) throw new IllegalStateException("Signed-in account has no application profile");
+        if (user.getRole() != AppUser.Role.FARMER) {
+            throw new IllegalArgumentException("UPI QR removal is only available for farmer accounts.");
+        }
+        user.setUpiQrData(null);
+        user.setUpiQrContentType(null);
+        users.save(user);
+    }
+
+    public Optional<AvatarPayload> getUpiQr(Authentication authentication) {
+        AppUser user = currentUser(authentication);
+        if (user == null || user.getRole() != AppUser.Role.FARMER || !user.hasUpiQr()) return Optional.empty();
+        return Optional.of(new AvatarPayload(user.getUpiQrData(), user.getUpiQrContentType()));
+    }
+
+    public Optional<FarmerPaymentInfo> findFarmerPaymentInfoByFarmerId(String farmerId) {
+        if (farmerId == null || farmerId.isBlank()) return Optional.empty();
+        return users.findByFarmerIdIgnoreCase(farmerId.trim()).stream()
+                .filter(u -> u.getRole() == AppUser.Role.FARMER)
+                .findFirst()
+                .map(u -> new FarmerPaymentInfo(u.getFarmerId(), u.getDisplayName(), u.getUpiId(), u.hasUpiQr()));
+    }
+
+    public Optional<AvatarPayload> getFarmerUpiQrByFarmerId(String farmerId) {
+        if (farmerId == null || farmerId.isBlank()) return Optional.empty();
+        return users.findByFarmerIdIgnoreCase(farmerId.trim()).stream()
+                .filter(u -> u.getRole() == AppUser.Role.FARMER && u.hasUpiQr())
+                .findFirst()
+                .map(u -> new AvatarPayload(u.getUpiQrData(), u.getUpiQrContentType()));
+    }
+
     private static String detectImageContentType(byte[] bytes) {
         if (bytes.length >= 8
                 && bytes[0] == (byte) 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47
@@ -168,12 +237,19 @@ public class ProfileService {
 
     public record ProfileView(String displayName, String email, String roleLabel, String initials,
                               List<ProfileDetail> details, String roleCode,
-                              String mobileNumber, boolean hasAvatar) {
+                              String mobileNumber, boolean hasAvatar,
+                              String upiId, boolean hasUpiQr) {
+        public ProfileView(String displayName, String email, String roleLabel, String initials,
+                           List<ProfileDetail> details, String roleCode,
+                           String mobileNumber, boolean hasAvatar) {
+            this(displayName, email, roleLabel, initials, details, roleCode, mobileNumber, hasAvatar, null, false);
+        }
         public ProfileView(String displayName, String email, String roleLabel, String initials,
                            List<ProfileDetail> details, String roleCode) {
-            this(displayName, email, roleLabel, initials, details, roleCode, null, false);
+            this(displayName, email, roleLabel, initials, details, roleCode, null, false, null, false);
         }
     }
     public record ProfileDetail(String label, String value) {}
     public record AvatarPayload(byte[] data, String contentType) {}
+    public record FarmerPaymentInfo(String farmerId, String farmerName, String upiId, boolean hasUpiQr) {}
 }

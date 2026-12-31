@@ -181,9 +181,68 @@ public class AccountController {
         return "redirect:/dashboard";
     }
 
+    @PostMapping("/dashboard/profile/upi")
+    public String updateUpiId(Authentication authentication,
+                              @RequestParam(required = false) String upiId,
+                              RedirectAttributes redirect) {
+        try {
+            profiles.updateUpiId(authentication, upiId);
+            redirect.addFlashAttribute("profileMessage", "UPI ID updated.");
+        } catch (IllegalArgumentException invalid) {
+            redirect.addFlashAttribute("upiError", invalid.getMessage());
+            if (upiId != null) redirect.addFlashAttribute("upiInput", upiId);
+        }
+        return "redirect:/dashboard";
+    }
+
+    @GetMapping("/dashboard/profile/upi-qr")
+    @ResponseBody
+    public ResponseEntity<byte[]> getUpiQr(Authentication authentication) {
+        return profiles.getUpiQr(authentication)
+                .map(qr -> ResponseEntity.ok()
+                        .cacheControl(CacheControl.noStore())
+                        .header("X-Content-Type-Options", "nosniff")
+                        .contentType(MediaType.parseMediaType(qr.contentType()))
+                        .body(qr.data()))
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/dashboard/profile/upi-qr")
+    public Object uploadUpiQr(Authentication authentication,
+                              @RequestParam("qrCode") MultipartFile qrCode,
+                              HttpServletRequest request,
+                              RedirectAttributes redirect) {
+        boolean wantsJson = wantsJson(request);
+        try {
+            profiles.updateUpiQr(authentication, qrCode.getBytes());
+            if (wantsJson) {
+                return ResponseEntity.ok(Map.of("ok", true));
+            }
+            redirect.addFlashAttribute("profileMessage", "UPI QR code updated.");
+        } catch (IllegalArgumentException | IOException invalid) {
+            String message = invalid instanceof IOException ? "Could not read uploaded QR code image." : invalid.getMessage();
+            if (wantsJson) {
+                return ResponseEntity.badRequest().body(Map.of("message", message));
+            }
+            redirect.addFlashAttribute("upiQrError", message);
+        }
+        return "redirect:/dashboard";
+    }
+
+    @PostMapping("/dashboard/profile/upi-qr/remove")
+    public String removeUpiQr(Authentication authentication, RedirectAttributes redirect) {
+        try {
+            profiles.removeUpiQr(authentication);
+            redirect.addFlashAttribute("profileMessage", "UPI QR code removed.");
+        } catch (IllegalArgumentException invalid) {
+            redirect.addFlashAttribute("upiQrError", invalid.getMessage());
+        }
+        return "redirect:/dashboard";
+    }
+
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public Object handleOversizedUpload(HttpServletRequest request, RedirectAttributes redirect) {
-        String message = "Profile photo must be 2 MB or smaller.";
+        String message = "Uploaded image must be 2 MB or smaller.";
         if (wantsJson(request)) {
             return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(Map.of("message", message));
         }

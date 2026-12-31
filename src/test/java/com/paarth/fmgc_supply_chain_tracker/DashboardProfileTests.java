@@ -59,6 +59,7 @@ class DashboardProfileTests {
 
             mockMvc.perform(get("/dashboard").with(user(email).roles(role)))
                     .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("<span>01</span>Profile</a>")))
                     .andExpect(content().string(containsString("Not added")))
                     .andExpect(content().string(containsString("Add mobile no.")));
 
@@ -141,5 +142,17 @@ class DashboardProfileTests {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Upload photo")))
                 .andExpect(content().string(not(containsString("Change photo"))));
+    }
+
+    @Test
+    void millOperatorMenuStillShowsOverview() throws Exception {
+        String email = "mill-menu-" + UUID.randomUUID() + "@example.test";
+        accounts.register(email, "secure-password-123", "MILL", "Mill Operator",
+                null, null, null, null, "Test Mill", "MH-LIC-101");
+
+        mockMvc.perform(get("/dashboard").with(user(email).roles("MILL")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<span>01</span>Overview</a>")))
+                .andExpect(content().string(not(containsString("<span>01</span>Profile</a>"))));
     }
 }

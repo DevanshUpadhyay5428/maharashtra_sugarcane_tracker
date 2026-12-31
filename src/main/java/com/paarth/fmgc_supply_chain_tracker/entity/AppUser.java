@@ -1,6 +1,8 @@
 package com.paarth.fmgc_supply_chain_tracker.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -34,10 +36,17 @@ public class AppUser implements UserDetails {
     private String millLicense;
     private String millId;
     private String mobileNumber;
-    @Lob
+    @JdbcTypeCode(SqlTypes.VARBINARY)
     @Column(name = "avatar_data")
     private byte[] avatarData;
     private String avatarContentType;
+    @Column(name = "upi_id", length = 120)
+    private String upiId;
+    @JdbcTypeCode(SqlTypes.VARBINARY)
+    @Column(name = "upi_qr_data")
+    private byte[] upiQrData;
+    @Column(name = "upi_qr_content_type", length = 100)
+    private String upiQrContentType;
 
     protected AppUser() {}
 
@@ -76,6 +85,13 @@ public class AppUser implements UserDetails {
     public String getAvatarContentType() { return avatarContentType; }
     public void setAvatarContentType(String avatarContentType) { this.avatarContentType = avatarContentType; }
     public boolean hasAvatar() { return avatarData != null && avatarData.length > 0 && avatarContentType != null && !avatarContentType.isBlank(); }
+    public String getUpiId() { return upiId; }
+    public void setUpiId(String upiId) { this.upiId = upiId; }
+    public byte[] getUpiQrData() { return upiQrData; }
+    public void setUpiQrData(byte[] upiQrData) { this.upiQrData = upiQrData; }
+    public String getUpiQrContentType() { return upiQrContentType; }
+    public void setUpiQrContentType(String upiQrContentType) { this.upiQrContentType = upiQrContentType; }
+    public boolean hasUpiQr() { return upiQrData != null && upiQrData.length > 0 && upiQrContentType != null && !upiQrContentType.isBlank(); }
 
     public void updateProfileDetails(String farmerId, String plotAddress, String vehicleNumber,
                                     String contractorName, String millName, String millLicense) {

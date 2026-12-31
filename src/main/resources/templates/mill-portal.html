@@ -70,7 +70,10 @@
                                             </div>
                                             <div>
                                                 <label for="wb-farmer-id" class="block text-xs font-semibold text-base-content/80 mb-1">Farmer ID</label>
-                                                <input type="text" id="wb-farmer-id" placeholder="F-101" maxlength="64" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-base-300 font-mono-num bg-base-100" />
+                                                <div class="flex gap-1.5">
+                                                    <input type="text" id="wb-farmer-id" placeholder="F-101" maxlength="64" class="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border border-base-300 font-mono-num bg-base-100" />
+                                                    <button type="button" id="wb-lookup-upi-btn" onclick="window.MillPortal.lookupFarmerPaymentFromInput()" class="btn btn-outline btn-xs self-center shrink-0" title="Load Farmer UPI ID and QR code">UPI</button>
+                                                </div>
                                             </div>
                                             <div>
                                                 <label class="block text-xs font-semibold text-base-content/80 mb-1">Farmer Name *</label>
@@ -174,6 +177,16 @@
                                         </div>
                                         <p id="wb-confirm-status" class="text-xs text-neutral-content/90 mt-1" role="status" aria-live="polite" hidden></p>
                                     </div>
+                                    <div id="wb-farmer-upi-card" class="p-4 rounded-xl bg-base-100 border border-primary/40 space-y-3" hidden>
+                                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-base-300">
+                                            <div>
+                                                <span class="text-[11px] font-mono-num uppercase tracking-wider text-primary font-bold">Farmer UPI Payment</span>
+                                                <div id="wb-upi-farmer-meta" class="text-xs text-base-content/80">—</div>
+                                            </div>
+                                            <span id="wb-upi-amount-badge" class="font-mono-num font-bold text-sm text-primary"></span>
+                                        </div>
+                                        <div id="wb-upi-body" class="text-xs text-base-content/80">Enter a Farmer ID and click UPI or confirm payout to view UPI details.</div>
+                                    </div>
                                 </div>
                             </form>
                             <div class="pt-4 border-t border-base-300">
@@ -192,10 +205,11 @@
                                                 <th>Date</th>
                                                 <th>Rate (₹/MT)</th>
                                                 <th>Total Payout (₹)</th>
+                                                <th>UPI / Pay</th>
                                             </tr>
                                         </thead>
                                         <tbody id="wb-confirmed-batches-body">
-                                            <tr><td colspan="7" class="text-center py-4 text-base-content/75">No confirmed payouts yet.</td></tr>
+                                            <tr><td colspan="8" class="text-center py-4 text-base-content/75">No confirmed payouts yet.</td></tr>
                                         </tbody>
                                     </table>
                                 </div>
@@ -307,7 +321,7 @@
     <div th:replace="~{fragments/common :: scripts}"></div>
     <script th:src="@{/js/historical_data.js}"></script>
     <script th:src="@{/js/store.js(v='payout-confirm-1')}"></script>
-    <script th:src="@{/js/mill_portal.js(v='payout-confirm-2')}"></script>
+    <script th:src="@{/js/mill_portal.js(v='upi-qr-1')}"></script>
     <script th:src="@{/js/mill-charts.js(v='mill-ledger-1')}"></script>
 
     <script>
